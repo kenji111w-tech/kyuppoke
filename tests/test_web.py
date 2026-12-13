@@ -288,7 +288,13 @@ with sync_playwright() as p:
     print('[前のページ（--artifact で作った1ファイル）→ Web 版]')
     import subprocess, tempfile
     art = pathlib.Path(tempfile.gettempdir()) / 'kyuppoke_artifact_xfer.html'
-    subprocess.run([sys.executable, str(REPO / 'tools' / 'build_web.py'), '--artifact', '/home/claude/ichinyan-bowl.html', str(art)], check=True, stdout=subprocess.DEVNULL)
+    old_src = pathlib.Path('/home/claude/ichinyan-bowl.html')   # 第3.70版（claude.ai のページ）のもと
+    if not old_src.is_file():   # 第3.72版：もとが無い環境（team が無くなった）では、第3.70版の index.html（コミット ca9a632）から tools/unwrap_web.py で取りだす
+        i370 = pathlib.Path(tempfile.gettempdir()) / 'kyuppoke_i370.html'
+        i370.write_bytes(subprocess.run(['git', '-C', str(REPO), 'show', 'ca9a632:index.html'], check=True, capture_output=True).stdout)
+        old_src = pathlib.Path(tempfile.gettempdir()) / 'kyuppoke_u370.html'
+        subprocess.run([sys.executable, str(REPO / 'tools' / 'unwrap_web.py'), str(i370), str(old_src)], check=True, stdout=subprocess.DEVNULL)
+    subprocess.run([sys.executable, str(REPO / 'tools' / 'build_web.py'), '--artifact', str(old_src), str(art)], check=True, stdout=subprocess.DEVNULL)
     wrapped = '<!doctype html><html><head><meta charset="utf-8"></head><body>' + art.read_text(encoding='utf-8') + '</body></html>'
     ctxO = b.new_context(viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True, locale='ja-JP', timezone_id='Asia/Tokyo')
     ctxO.route('https://fonts.googleapis.com/**', fonts)
