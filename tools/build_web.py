@@ -92,7 +92,7 @@ se = '</style>\n'
 hb = s.index(se) + len(se)
 glue = (HERE / 'web' / 'web-glue.js').read_text(encoding='utf-8')
 stamp = '<!-- キュッポケ Web 版：もと %s（md5 %s）を tools/build_web.py で包んだもの -->\n' % (SRC.name, md5)
-out = ('<!doctype html>\n<html lang="ja">\n<head>\n' + head_add + stamp + s[:hb] + '</head>\n<body>\n' + s[hb:]
+out = ('<!doctype html>\n<html>\n<head>\n' + head_add + stamp + s[:hb] + '</head>\n<body>\n' + s[hb:]
        + '<script>\n' + glue + '</script>\n' + KIT + '\n</body>\n</html>\n')
 tmp = OUT.with_suffix('.tmp')
 tmp.write_text(out, encoding='utf-8')
