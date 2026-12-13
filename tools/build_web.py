@@ -1,0 +1,100 @@
+#!/usr/bin/env python3
+"""キュッポケ Web 版（GitHub Pages）の index.html を作る。
+もと：team/src の build.sh でできる1ファイル（いまは第3.70版 = /home/claude/ichinyan-bowl.html, md5 bdfd4f66…）。
+ゲームの中身・遊び・見た目は変えない。足すのは次だけ（どれも「1回だけ出てくる文字」を目印に差しこむ。目印が無い・2つ以上ならやめる）：
+  1. 文書の形（<!doctype html><html><head>…</head><body>…</body></html>）。アプリの build-www.mjs と同じ包み方（</style> のあとで head を閉じる）
+  2. head：文字コード・キュッポ工房のゲームid・manifest・アイコン（icons/）・ホーム画面用（全画面）の meta。もとの data: の apple-touch-icon は icons/icon-180.png に
+  3. ホームの下に帯の空き場所 #other-games-slot（tools/web/web.css）
+  4. 引き継ぎコード（KQ2）をブラウザでも：transfer.js の APP.store を、Web では window.__kyuWebXfer（localStorage）に（tools/web/web-glue.js）。
+     設定（きせかえ）の「引き継ぎ」に短い説明。カレンダーの予定はこれまでどおり出さない・入れない・消さない（XF_LOCAL）
+  5. キュッポ工房キット（https://kenji111w-tech.github.io/kit/kyuppo-brand.js）を </body> の前で読む
+使い方: python3 tools/build_web.py [もとの HTML] [出力先]   （省略時 /home/claude/ichinyan-bowl.html → ./index.html）
+  --artifact：claude.ai のページ（アーティファクト）用。4（引き継ぎ）だけを入れた1ファイル（文書の形・キット・manifest・帯なし）。
+             前のページで「引き継ぎコードを出す」を使えるようにして、記録を Web 版へ移すためのもの（公開するかはディレクターが決める）
+"""
+import hashlib, json, os, pathlib, sys
+
+HERE = pathlib.Path(__file__).resolve().parent
+REPO = HERE.parent
+ARGS = [a for a in sys.argv[1:] if not a.startswith('--')]
+ARTIFACT = '--artifact' in sys.argv
+SRC = pathlib.Path(ARGS[0] if len(ARGS) > 0 else '/home/claude/ichinyan-bowl.html')
+OUT = pathlib.Path(ARGS[1] if len(ARGS) > 1 else REPO / 'index.html')
+if ARTIFACT and len(ARGS) < 2:
+    print('build_web: --artifact は出力先を指定する', file=sys.stderr); sys.exit(1)
+KIT = '<script src="https://kenji111w-tech.github.io/kit/kyuppo-brand.js" defer></script>'
+
+
+def die(m):
+    print('build_web: ' + m, file=sys.stderr)
+    sys.exit(1)
+
+
+def once(s, old, new, what):
+    n = s.count(old)
+    if n != 1:
+        die('%s：目印が %d 個（1個のはず）: %s' % (what, n, old[:80]))
+    return s.replace(old, new)
+
+
+raw = SRC.read_bytes()
+md5 = hashlib.md5(raw).hexdigest()
+s = raw.decode('utf-8')
+if s.lstrip().lower().startswith('<!doctype') or '<html' in s[:2000].lower():
+    die('もとの HTML にすでに文書の形がある（包み方を見直す）')
+
+WEB_NOTE = 'アプリなど ほかの場所で出した引き継ぎコードを「入れる」にはりつけると、記録が移ります。このページの記録も「出す」でコードにできます（カレンダーの予定は移りません）'
+WEB_EN = {
+    WEB_NOTE: 'Paste a transfer code made somewhere else (such as the app) into “Enter” to move your records here. You can also turn this page\'s records into a code with “Get”. (Calendar events are not transferred.)',
+    'コードを出したあと、この端末で遊んだ分は引き継がれません': 'Anything you play on this device after getting the code won\'t be transferred.',
+}
+
+# ---- 2. head ----
+head_add = (HERE / 'web' / 'web-head.html').read_text(encoding='utf-8')
+adapter = head_add[head_add.index('<script>'):head_add.index('</script>') + len('</script>\n')]
+apple = s[s.index('<link rel="apple-touch-icon"'):]
+apple = apple[:apple.index('>') + 1]
+if not ARTIFACT:
+    s = once(s, apple + '\n', '', 'もとの apple-touch-icon')
+# ---- 3. 帯の空き場所（ホームのカレンダーのカードのすぐ下・タブの上） ----
+if not ARTIFACT:
+  s = once(s, '<button id="homeCal" class="hm-cal" type="button" aria-label="カレンダーを開く"></button>',
+         '<button id="homeCal" class="hm-cal" type="button" aria-label="カレンダーを開く"></button>\n    <div id="other-games-slot"></div>', '帯の空き場所')
+  css = (HERE / 'web' / 'web.css').read_text(encoding='utf-8')
+  s = once(s, '</style>\n', css + '</style>\n', 'CSS')
+
+# ---- 4. 引き継ぎ（transfer.js） ----
+OK0 = 'function xfOk() { return !!(APP && APP.store && typeof APP.store.keys === "function" && !APP.fallback && window.crypto && crypto.subtle); }'
+s = once(s, OK0,
+         '// Web 版（GitHub Pages）：アプリの保存（APP.store）の代わりに、端末の localStorage（tools/web/web-head.html の window.__kyuWebXfer）で引き継ぎコードを出す・入れる\n'
+         'function xfWeb() { if (APP) return null; try { const w = window.__kyuWebXfer; return w && typeof w.keys === "function" ? w : null; } catch (e) { return null; } }\n'
+         'function xfOk() { if (!APP) return !!(xfWeb() && window.crypto && crypto.subtle); return !!(APP && APP.store && typeof APP.store.keys === "function" && !APP.fallback && window.crypto && crypto.subtle); }',
+         'xfOk')
+s = once(s, 'try { ks = APP.store.keys(); } catch (e) {}', 'try { ks = (APP ? APP.store : xfWeb()).keys(); } catch (e) {}', 'xfKeys')
+s = once(s, 'const st = APP.store, used = xfUsed();', 'const st = APP ? APP.store : xfWeb(), used = xfUsed();', 'xfApply の保存先')
+s = once(s, 'st.setItem = () => {}; st.removeItem = () => {};', 'st.setItem = () => {}; st.removeItem = () => {}; if (!APP) Store.setItem = () => {};', 'xfApply の書きこみ止め')
+s = once(s, 'if (!APP || !$("skSecData") || $("skSecXfer")) return;', 'if ((!APP && !xfWeb()) || !$("skSecData") || $("skSecXfer")) return;', 'xfSetUI')
+H3 = 'sec.append(xfEl("h3", { textContent: "引き継ぎ" }), mk("xferOutBtn", "引き継ぎコードを出す", "out"), mk("xferInBtn", "引き継ぎコードを入れる", "in"));'
+s = once(s, H3, H3 + '\n  if (!APP) sec.append(xfEl("p", { id: "xferWebNote", className: "xf-note", textContent: ' + json.dumps(WEB_NOTE, ensure_ascii=False) + ' }));', '引き継ぎの説明')
+WARN = '"コードを出したあと、この端末で遊んだ分は引き継がれません。「広告を消す」は新しい端末で「購入を復元」してね"'
+W0 = '$("xferWarn").textContent = out ? '
+s = once(s, W0 + WARN, W0 + '(APP ? ' + WARN + ' : "コードを出したあと、この端末で遊んだ分は引き継がれません")', '出すときの注意')
+s = once(s, '\nwindow.__game = {', '\nObject.assign(EN, ' + json.dumps(WEB_EN, ensure_ascii=False) + ');   // Web 版の文の英語\nwindow.__game = {', '英語')
+
+if ARTIFACT:
+    out = '<!-- 第3.70版＋引き継ぎコード（ブラウザ）：tools/build_web.py --artifact（もと md5 %s） -->\n' % md5 + adapter + s
+    OUT.write_text(out, encoding='utf-8')
+    print('built %s (%d bytes, artifact) from %s md5 %s' % (OUT, len(out.encode('utf-8')), SRC, md5))
+    sys.exit(0)
+
+# ---- 1. 文書の形 ＋ 5. キット ----
+se = '</style>\n'
+hb = s.index(se) + len(se)
+glue = (HERE / 'web' / 'web-glue.js').read_text(encoding='utf-8')
+stamp = '<!-- キュッポケ Web 版：もと %s（md5 %s）を tools/build_web.py で包んだもの -->\n' % (SRC.name, md5)
+out = ('<!doctype html>\n<html lang="ja">\n<head>\n' + head_add + stamp + s[:hb] + '</head>\n<body>\n' + s[hb:]
+       + '<script>\n' + glue + '</script>\n' + KIT + '\n</body>\n</html>\n')
+tmp = OUT.with_suffix('.tmp')
+tmp.write_text(out, encoding='utf-8')
+os.replace(tmp, OUT)
+print('built %s (%d bytes) from %s md5 %s' % (OUT, len(out.encode('utf-8')), SRC, md5))

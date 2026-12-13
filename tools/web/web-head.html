@@ -1,0 +1,26 @@
+<meta charset="utf-8">
+<meta name="kyuppo-game" content="kyuppoke">
+<meta name="description" content="ネコのキュッポを転がす、パズルミニゴルフ。敵をはじいてカップイン。">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<meta name="theme-color" content="#2e2f65">
+<meta name="application-name" content="キュッポケ">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="キュッポケ">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<script>
+/* キュッポケ Web 版：引き継ぎコード（KQ2）をブラウザでも使えるように、端末の localStorage をアプリの保存（APP.store）と同じ形で渡す。
+   ゲーム（transfer.js の xfWeb）が読む。ゲームより先に置く。カレンダーの予定（ichinyan-bowl-cal）はゲーム側が出さない・入れない・消さない */
+(function () {
+  function ls() { try { return window.localStorage; } catch (e) { return null; } }
+  window.__kyuWebXfer = {
+    keys: function () { var s = ls(), a = []; if (!s) return a; for (var i = 0; i < s.length; i++) { var k = s.key(i); if (k != null) a.push(k); } return a; },
+    getItem: function (k) { var s = ls(); return s ? s.getItem(k) : null; },
+    setItem: function (k, v) { var s = ls(); if (s) s.setItem(k, v); },
+    removeItem: function (k) { var s = ls(); if (s) s.removeItem(k); },
+    flush: function () { return Promise.resolve(); }
+  };
+})();
+</script>

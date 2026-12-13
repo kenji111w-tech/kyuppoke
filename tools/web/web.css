@@ -1,0 +1,3 @@
+/* キュッポケ Web 版だけ：キュッポ工房の帯の場所（ホームの下、カレンダーのカードとタブの間）。キットが読めないときは場所ごと消す（すき間なし） */
+#other-games-slot{display:none}
+#other-games-slot.kyb-slot-filled{display:block;flex:none;margin-top:auto;margin-bottom:2px}
