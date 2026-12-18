@@ -3,7 +3,7 @@
  *    カレンダーの予定（ichinyan-bowl-cal）はゲーム側（transfer.js の XF_LOCAL）が出さない・入れない・消さない
  * 2) キュッポ工房キット：帯はホームの下（カレンダーのカードとタブの間 #other-games-slot）。右下の刻印は出さない（どの画面も右下にタブやボタンがあるため）
  *    ?tutorial=1 → オープニングをとばして 1面の「お手本」（ころがしの説明）を最初に出す
- *    キュッポの一言は2か所だけ：?tutorial=1 のお手本・この Web 版で初めてホームを開いたとき（記録がまだ無い人だけ・1回）
+ *    キュッポの一言は2か所だけ：?tutorial=1 のお手本・この Web 版で1面をクリアしてホームにもどったとき（引き継ぎの場所・1回。第3.73版：お手本に重ねない）
  * キットが読めなくても（オフライン・読みこみ失敗）ゲームは今までどおり動く */
 (function () {
   'use strict';
@@ -55,8 +55,10 @@
   K.onTutorial = openTutorial;
   if (TUT_REQ) W.addEventListener('load', function () { setTimeout(function () { if (!W.KyuppoBrand || !W.KyuppoBrand.ready) openTutorial(); }, 0); });
 
-  // ホームを初めて開いたとき（この Web 版で・記録がまだ無い人だけ・1回）：引き継ぎの場所を教える
+  // 引き継ぎの場所を教える一言（この Web 版で1回）。第3.73版：初めて開いたときに出すと 1面のお手本（「① ひっぱって 向きを決める」）に重なるので、
+  //   1面をクリアして（記録が1つできて）ホームにもどったときに出す。ホームを出たら（遊び始めたら）すぐ消す
   var HELLO = 'kyuppo:web-hello';
+  var helloUp = false;
   function helloOnce(g) {
     var s = ls(); if (!s) return;
     try { if (s.getItem(HELLO)) return; } catch (e) { return; }
@@ -64,9 +66,12 @@
     var POPS = ['lbPop', 'pbPop', 'gdGift', 'shibaTut', 'edDialog', 'skinPicker', 'spotLayer'];
     for (var i = 0; i < POPS.length; i++) if (shown(POPS[i])) return;   // ほかの案内が出ている間は待つ
     var has = false; try { var st = g.save().stages; for (var k in st) if (st[k] && st[k].best) { has = true; break; } } catch (e) {}
+    if (!has) return;   // まだ1面もクリアしていない：お手本・1面が先（記録ができてから）
     try { s.setItem(HELLO, '1'); } catch (e) {}
-    if (!has) kyuSay('記録の引き継ぎは「きせかえ」の中にあるよ', { pos: 'top', ms: 5500 });
+    kyuSay('記録の引き継ぎは「きせかえ」の中にあるよ', { pos: 'top', ms: 5500 });
+    helloUp = true;
   }
+  function helloHush() { if (!helloUp) return; helloUp = false; try { var k = W.KyuppoBrand; if (k && k.hush) k.hush(); } catch (e) {} }
 
   var homeSince = 0;
   setInterval(function () {
@@ -74,6 +79,6 @@
     var sc = g.G.screen, k = W.KyuppoBrand;
     if (k && k.setPlaying) k.setPlaying(!CALM[sc]);
     if (sc === 'home') { if (!homeSince) homeSince = Date.now(); else if (Date.now() - homeSince > 1200) helloOnce(g); }
-    else homeSince = 0;
+    else { homeSince = 0; helloHush(); }   // ホームを出たら一言は消す（遊びの画面に残さない）
   }, 400);
 })();

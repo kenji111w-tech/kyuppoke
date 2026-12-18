@@ -15,7 +15,7 @@
      カレンダーの予定はコードに入らない・入れた側のカレンダーはそのまま・同じコードは2回使えない
   T  ?tutorial=1：オープニングをとばして 1面の お手本（ころがし）が出る（見たことがあっても）・キュッポの一言・キットなしでも出る
   O  キットが読めないとき：帯なし・空き場所は高さ0・ゲームは動く・エラー 0
-  H  この Web 版で初めてホームを開いたとき（記録なし）キュッポの一言が1回だけ
+  H  引き継ぎの一言：記録なしの初めてのホームでは出ない（お手本に重ねない）・1面をクリアしたあとのホームで1回だけ（第3.73版）
 """
 import functools, http.server, json, os, pathlib, re, socketserver, sys, threading, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -368,14 +368,18 @@ with sync_playwright() as p:
         ok(not errs, '%d キットなし エラー 0' % w, errs)
         ctx.close()
 
-    # ---------------- H：初めてのホームでキュッポの一言（1回だけ） ----------------
-    print('[初めてのホームの一言]')
+    # ---------------- H：引き継ぎの一言（1回だけ）。第3.73版：1面のお手本に重ねないよう、1面をクリアしてホームにもどったときに出す ----------------
+    print('[引き継ぎの一言]')
     ctx, pg, errs = open_page(b, 'local')
+    to_home(pg); close_pops(pg); pg.wait_for_timeout(2500)
+    ok(pg.locator('.kyb-say.kyb-show').count() == 0, '記録なしの初めてのホームでは出さない（お手本に重ねない）')
+    pg.evaluate("()=>{ const s=JSON.parse(localStorage.getItem('%s')||'{}'); s.stages=s.stages||{}; s.stages.n001={best:2,hio:false,bestScore:100,rev:1}; localStorage.setItem('%s', JSON.stringify(s)); }" % (SAVE_KEY, SAVE_KEY))
+    pg.reload(wait_until='load'); pg.wait_for_function('()=>window.__game&&window.__game.G'); pg.wait_for_timeout(500)
     to_home(pg); close_pops(pg)
     try: pg.wait_for_selector('.kyb-say.kyb-show', timeout=5000)
     except Exception: pass
     said = pg.locator('.kyb-say.kyb-show').count() == 1
-    ok(said, '初めてのホーム（記録なし）でキュッポの一言')
+    ok(said, '1面をクリアしたあとのホームでキュッポの一言')
     if said:
         print('      キュッポ：「%s」' % pg.locator('.kyb-say').inner_text())
         bad = pg.evaluate("""()=>{ const s=document.querySelector('.kyb-say').getBoundingClientRect(); const r=[]; for (const id of ['setBtn','playBtn']) { const q=document.getElementById(id).getBoundingClientRect(); if (q.left<s.right&&q.right>s.left&&q.top<s.bottom&&q.bottom>s.top) r.push(id); } return r; }""")

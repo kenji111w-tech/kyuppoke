@@ -27,9 +27,12 @@ pre = '<!doctype html>\n<html>\n<head>\n' + head_add
 if not s.startswith(pre): die('頭が build_web.py の形ではない')
 s = s[len(pre):]
 s = s[s.index('-->\n') + 4:]   # 「もと md5」の行
-suf = '<script>\n' + glue + '</script>\n' + KIT + '\n</body>\n</html>\n'
-if not s.endswith(suf): die('おしりが build_web.py の形ではない')
-s = s[:-len(suf)]
+# おしり：web-glue.js（版によって中身がちがう。第3.73版で変えたので、1行目の目印から後ろを切る）＋キット
+tail = '</script>\n' + KIT + '\n</body>\n</html>\n'
+if not s.endswith(tail): die('おしりが build_web.py の形ではない')
+k = s.rfind('<script>\n' + glue.split('\n', 1)[0] + '\n')
+if k < 0: die('おしりの web-glue.js が見つからない')
+s = s[:k]
 s = s.replace('</style>\n</head>\n<body>\n', '</style>\n', 1)
 
 
