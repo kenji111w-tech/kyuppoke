@@ -42,7 +42,7 @@ APP_STUB = """(()=>{ const ls=localStorage; window.__kyuDevOpen=true;
   window.__kyuApp={ native:true, store:{ keys(){ const a=[]; for(let i=0;i<ls.length;i++) a.push(ls.key(i)); return a; }, getItem:k=>ls.getItem(k), setItem:(k,v)=>ls.setItem(k,v), removeItem:k=>ls.removeItem(k), flush:()=>Promise.resolve() } }; })();"""
 # はじめの記録（1回だけ）：1〜10面クリア済み（初クリアのコイン 100）・お手本は見た・カレンダーに予定1つ
 SEED = """(()=>{ try{ if(sessionStorage.getItem('__seed')) return; sessionStorage.setItem('__seed','1'); if(localStorage.getItem('%s')) return;
-  const st={}; ['n001','n002','n003','n004','n005','n006','n007','n008','n009','n010'].forEach(id=>st[id]={best:2,hio:false,bestScore:500,rev:1});
+  const st={}; ['n001','n002','n003','n004','n005','n006','n007','n008','n009','n010'].forEach(id=>st[id]={best:2,hio:false,bestScore:500,rev:10});
   localStorage.setItem('%s', JSON.stringify({stages:st,sc:2,pm:1700000000000}));
   localStorage.setItem('ichinyan-bowl-tut', JSON.stringify({roll:1,fly:1,spin:1,curve:1,gauge:1}));
   localStorage.setItem('%s', JSON.stringify([{id:'e1',title:'アプリの予定',date:'2026-12-20'}]));
@@ -251,7 +251,7 @@ with sync_playwright() as p:
 
     # R6 前の版の記録
     print('[前の版の記録]')
-    OLD = {"stages": {"n001": {"best": 1, "hio": True, "bestScore": 1500, "rev": 1, "ch3": True}, "n002": {"best": 3, "hio": False, "bestScore": 800, "rev": 1}},
+    OLD = {"stages": {"n001": {"best": 1, "hio": True, "bestScore": 1500, "rev": 10, "ch3": True}, "n002": {"best": 3, "hio": False, "bestScore": 800, "rev": 10}},
            "sc": 2, "pk": [], "pm": 1700000000000, "skin": "en"}
     raw = json.dumps(OLD, separators=(',', ':'))
     init = "(()=>{ if(sessionStorage.getItem('__old')) return; sessionStorage.setItem('__old','1'); localStorage.setItem('%s', %s); })();" % (SAVE_KEY, json.dumps(raw))
@@ -261,7 +261,7 @@ with sync_playwright() as p:
         got = po.evaluate("()=>localStorage.getItem('%s')" % SAVE_KEY)
         sv = po.evaluate("()=>__game.save()")
         ok(got == raw, tag + '：前の版の記録の文字は読みこんでも変わらない', got)
-        ok(sv['stages']['n001'] == {"best": 1, "hio": True, "bestScore": 1500, "rev": 1, "ch3": True} and sv['stages']['n002'] == {"best": 3, "hio": False, "bestScore": 800, "rev": 1}, tag + '：記録はそのまま（rb・rh なし）', sv)
+        ok(sv['stages']['n001'] == {"best": 1, "hio": True, "bestScore": 1500, "rev": 10, "ch3": True} and sv['stages']['n002'] == {"best": 3, "hio": False, "bestScore": 800, "rev": 10}, tag + '：記録はそのまま（rb・rh なし）', sv)
         cc = card(po, 0)
         ok(cc['mark'] is None, tag + '：印なし', cc)
         ok(not erro, tag + '：エラー 0', erro)

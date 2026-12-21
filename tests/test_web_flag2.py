@@ -123,7 +123,7 @@ ORPHAN_JS = """(sel) => { const bad = [];
 SAVE_KEY = 'ichinyan-bowl-save-v3'
 REC_KEYS = ['ichinyan-bowl-save-v3', 'ichinyan-bowl-playlog', 'ichinyan-bowl-ghost', 'ichinyan-bowl-mission-v1', 'ichinyan-bowl-kuru', 'ichinyan-bowl-daily-v1', 'ichinyan-bowl-wallet', 'ichinyan-bowl-sharedbest-v1', 'ichinyan-bowl-cal']
 SIZES = [(320, 568), (375, 667), (390, 844)]
-SEED = """()=>{ const g=__game, S=g.save().stages; for (let i=0;i<30;i++) S[g.STAGES[i].id]={best:3,rev:1,hio:false,bestScore:100}; S[g.BOSS_STAGES[0].id]={best:2,rev:1,hio:false,bestScore:150}; }"""
+SEED = """()=>{ const g=__game, S=g.save().stages; for (let i=0;i<30;i++) S[g.STAGES[i].id]={best:3,rev:i<20?10:1,hio:false,bestScore:100}; S[g.BOSS_STAGES[0].id]={best:2,rev:1,hio:false,bestScore:150}; }"""
 
 
 def lum(c):
@@ -197,7 +197,7 @@ with sync_playwright() as p:
     ok(c1['en'] and '♥♥♥' in c1['en'] and '3点' in c1['en'] and 'HIO ボーナス +2' in c1['en'], 'クリアの1行：♥♥♥・3点（1面＋HIO ボーナス 2）', c1)
     ok(c1['next'] and c1['back'] == 'ここでおわる' and not c1['card'] and not c1['stars'] and not c1['score'] and not c1['ask'], '次の面へ・ここでおわる。記念カード・★・点の表・動画は出さない', c1)
     r1 = pg.evaluate("()=>__game.save().stages.n001")
-    ok(r1 == {'best': 3, 'rev': 1, 'hio': False, 'bestScore': 100}, '面の記録は変わらない（n001：ベスト3打・HIO なし・ハイスコア 100 のまま）', r1)
+    ok(r1 == {'best': 3, 'rev': 10, 'hio': False, 'bestScore': 100}, '面の記録は変わらない（n001：ベスト3打・HIO なし・ハイスコア 100 のまま）', r1)
     ok((en_rec(pg) or {}).get('best') == {'s': 3, 'n': 1, 'hio': 1, 'd': pg.evaluate("__game.dlyDay ? __game.dlyDay() : ''") or (en_rec(pg) or {}).get('best', {}).get('d')}, 'クリアのたびにベストを保存（とちゅうで閉じても残る）', en_rec(pg))
     pg.click('#nextBtn'); wait_en_ready(pg)
     s2 = pg.evaluate("()=>[__game.G.stage.id, __game.ENDL.k, document.getElementById('introHint').hidden]")
