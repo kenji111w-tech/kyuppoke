@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """キュッポケ Web 版（GitHub Pages）の index.html を作る。
 もと：team/src の build.sh でできる1ファイル（第3.71版 = /home/claude/team/ichinyan-bowl.v371.html, md5 e80e5f2e…。第3.70版は /home/claude/ichinyan-bowl.html, md5 bdfd4f66…）。
-いまは第3.76版 = /home/claude/kyuppoke-src/ichinyan-bowl.v376.html（第3.75版に kyuppoke-src/patch376.py・stages376.json で 21〜40面のうち9面の作りなおしを足したもの）。
+いまは第3.77版 = /home/claude/kyuppoke-src/ichinyan-bowl.v377.html（第3.76版に kyuppoke-src/patch377.py・stages377.json で 21〜40面の残りの作りなおし・23・38面の直し・7・19・20面の直しを足したもの）。
+  第3.76版 = ichinyan-bowl.v376.html（第3.75版に kyuppoke-src/patch376.py・stages376.json で 21〜40面のうち9面の作りなおしを足したもの）。
   第3.75版 = ichinyan-bowl.v375.html（第3.74版に kyuppoke-src/patch375.py・stages375.json で 1〜20面の作りなおしを足したもの）。
   第3.74版 = /home/claude/kyuppoke-src/ichinyan-bowl.v375.html（第3.73版に kyuppoke-src/patch374.py で 看板ゲーム化レビュー 7 れんぞくチャレンジ・8 空の進み を足したもの）。
   第3.73版 = ichinyan-bowl.v373.html（第3.72版に patch373.py で 看板ゲーム化レビュー 1〜6 の見た目と音を足したもの）。
@@ -14,7 +15,7 @@
   4. 引き継ぎコード（KQ2）をブラウザでも：transfer.js の APP.store を、Web では window.__kyuWebXfer（localStorage）に（tools/web/web-glue.js）。
      設定（きせかえ）の「引き継ぎ」に短い説明。カレンダーの予定はこれまでどおり出さない・入れない・消さない（XF_LOCAL）
   5. キュッポ工房キット（https://kenji111w-tech.github.io/kit/kyuppo-brand.js）を </body> の前で読む
-使い方: python3 tools/build_web.py [もとの HTML] [出力先]   （省略時 /home/claude/kyuppoke-src/ichinyan-bowl.v376.html → ./index.html）
+使い方: python3 tools/build_web.py [もとの HTML] [出力先]   （省略時 /home/claude/kyuppoke-src/ichinyan-bowl.v377.html → ./index.html）
   --artifact：claude.ai のページ（アーティファクト）用。4（引き継ぎ）だけを入れた1ファイル（文書の形・キット・manifest・帯なし）。
              前のページで「引き継ぎコードを出す」を使えるようにして、記録を Web 版へ移すためのもの（公開するかはディレクターが決める）
 """
@@ -24,7 +25,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 REPO = HERE.parent
 ARGS = [a for a in sys.argv[1:] if not a.startswith('--')]
 ARTIFACT = '--artifact' in sys.argv
-SRC = pathlib.Path(ARGS[0] if len(ARGS) > 0 else '/home/claude/kyuppoke-src/ichinyan-bowl.v376.html')   # 第3.74版（看板ゲーム化 7・8）。第3.73版（看板ゲーム化 1〜6）。第3.72版（ルートを使った記録の印）は ichinyan-bowl.v372.html。第3.71版は /home/claude/team/ichinyan-bowl.v371.html
+SRC = pathlib.Path(ARGS[0] if len(ARGS) > 0 else '/home/claude/kyuppoke-src/ichinyan-bowl.v377.html')   # 第3.74版（看板ゲーム化 7・8）。第3.73版（看板ゲーム化 1〜6）。第3.72版（ルートを使った記録の印）は ichinyan-bowl.v372.html。第3.71版は /home/claude/team/ichinyan-bowl.v371.html
 OUT = pathlib.Path(ARGS[1] if len(ARGS) > 1 else REPO / 'index.html')
 if ARTIFACT and len(ARGS) < 2:
     print('build_web: --artifact は出力先を指定する', file=sys.stderr); sys.exit(1)
