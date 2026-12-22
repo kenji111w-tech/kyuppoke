@@ -9,9 +9,9 @@ EN = {"トゲ床のすきま": "Gaps in the Spikes", "コンベアの川をわ�
   "さかさコンベアをつっきれ": "Break Through the Backward Conveyor", "バンパーのピンボール台": "Bumper Pinball Table",
   "ワープは入った向きのまま出る。ななめに入れて加速床へ": "A warp keeps your direction. Enter at an angle and ride the boost", "コンベアは流れの向きへ押す。川をななめにわたろう": "Conveyors push along their flow. Cross the river at an angle",
   "21〜40面が新しくなりました": "Stages 21–40 are all new", "1〜40面が新しくなりました": "Stages 1–40 are all new",
-  "ステージ 21〜40 を作りなおしました（7・19・20面も少し直しました）。進み・コイン・きせかえは そのままです": "Stages 21–40 have been rebuilt (7, 19 and 20 were also adjusted). Your progress, coins and skins are unchanged.",
+  "ステージ 21〜40 を作りなおしました（7・11・17・19・20面も少し直しました）。進み・コイン・きせかえは そのままです": "Stages 21–40 have been rebuilt (7, 11, 17, 19 and 20 were also adjusted). Your progress, coins and skins are unchanged.",
   "ステージ 1〜40 を作りなおしました。進み・コイン・きせかえは そのままです": "Stages 1–40 have been rebuilt. Your progress, coins and skins are unchanged."}
-CH_PREF = {7: [['spin']], 19: [['tile', 'dash']], 20: [['tile', 'tramp']], 22: [['dry']], 23: [['tile', 'conv']], 24: [['tile', 'air']], 25: [['abil']], 26: [['abil']], 27: [['abil']], 33: [['bank']], 35: [['tile', 'dash']], 36: [['bank'], ['dry']],
+CH_PREF = {11: [['tile', 'dash']], 17: [['tile', 'warp']], 7: [['spin']], 19: [['tile', 'dash']], 20: [['tile', 'tramp']], 22: [['dry']], 23: [['tile', 'conv']], 24: [['tile', 'air']], 25: [['abil']], 26: [['abil']], 27: [['abil']], 33: [['bank']], 35: [['tile', 'dash']], 36: [['bank'], ['dry']],
   37: [['tile', 'lawn']], 38: [['tile', 'conv']], 39: [['bank']], 40: [['chain', 3]]}
 def ch_ok(ch, s):
     k = ch[0]

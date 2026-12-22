@@ -116,7 +116,7 @@ with sync_playwright() as pw:
     ctx, pg, errs = open_page(b, init=init)
     sv = pg.evaluate("__game.save()")
     ok(sv['stages']['n001'] == {'best': None, 'hio': False, 'bestScore': None, 'rev': 10} and sv['stages']['n019'] == {'best': None, 'hio': False, 'bestScore': None, 'rev': 11}, '1面（と 第3.77版で直した19面）：クリア済みのまま ベスト・HIO・得点・ルートの印は新しく始まる', sv['stages']['n001'])
-    ok(all(sv['stages']['n%03d' % k]['best'] is None and sv['stages']['n%03d' % k]['rev'] == (11 if k in (7, 19, 20) else 10) for k in range(1, 21)), '1〜20面ぜんぶ 新しく始まる（rev 10。7・19・20面は rev 11）')
+    ok(all(sv['stages']['n%03d' % k]['best'] is None and sv['stages']['n%03d' % k]['rev'] == (11 if k in (7, 11, 17, 19, 20) else 10) for k in range(1, 21)), '1〜20面ぜんぶ 新しく始まる（rev 10。7・11・17・19・20面は rev 11）')
     ok(sv['stages']['n041'] == OLD['stages']['n041'] and sv['stages']['b01'] == OLD['stages']['b01'], '41面とボスの記録はそのまま', [sv['stages']['n041'], sv['stages']['b01']])
     ok(pg.evaluate("__game.nextStageIndex()") == 20, '進み（開いた面）はそのまま：次は21面（この確かめの記録は 1〜20・41面）', pg.evaluate("__game.nextStageIndex()"))
     ar = json.loads(pg.evaluate("localStorage.getItem('%s')" % ARCH) or 'null')
