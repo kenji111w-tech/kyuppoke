@@ -73,7 +73,7 @@ def to_home(pg):
 
 
 IDX = [int(d['id'][1:]) - 1 for d in DATA]
-KEEP_REV = {'b03': 4, 'b04': 4, 'n018': 10, 'n061': 4}
+KEEP_REV = {'b03': 4, 'b04': 4, 'n018': 10, 'n081': 3}
 with sync_playwright() as pw:
     b = pw.chromium.launch()
     print('[1 21〜40面が読みこめる・名札の一言]')
@@ -91,7 +91,7 @@ with sync_playwright() as pw:
         if d.get('needAbil'): ok(x['abk'] == d['needAbil'] and d['route']['c'][5] is not None and d['ch'] == ['abil'], '%d面：おやつ（%s）の面。ルートは おやつを使う・★3 は「おやつを使ってクリア」' % (n, d['needAbil']), x['abk'])
     ok(all(d['rev'] == (12 if d['id'] in REV12 else 11) for d in NEW) and all(d['rev'] == 10 for d in J377['keep376']), '第3.77版で作りなおした面は rev 11（第3.78版でまた直した %s は rev 12）・第3.76版のままの面は rev 10' % '・'.join(REV12))
     revs = pg.evaluate("(ids)=>ids.map(id=>__game.STAGE_REV.get(id))", list(KEEP_REV))
-    ok(revs == list(KEEP_REV.values()), '変えていない面（ボス・18面・61面）は rev が前のまま', revs)
+    ok(revs == list(KEEP_REV.values()), '変えていない面（ボス・18面・81面）は rev が前のまま', revs)
     gim = pg.evaluate("__game.STAGES.slice(20,40).map(s=>s.newGimmick||'')")
     ok(gim == ['lawn', 'spike', 'conv', 'air', 'stone', 'jump', 'dash', '', '', '', 'togebo', '', '', 'togebo2', '', '', '', '', '', ''], '仕掛けが初めて出る順は同じ', gim)
     na = pg.evaluate("__game.STAGES.slice(20,40).map(s=>s.needAbil||'')")

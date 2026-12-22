@@ -301,7 +301,7 @@ with sync_playwright() as p:
     ctxO.route('https://art.local/**', lambda r: r.fulfill(status=200, content_type='text/html; charset=utf-8', body=wrapped))
     po = ctxO.new_page(); errO = []
     po.on('pageerror', lambda e: errO.append(str(e)))
-    po.add_init_script("""try{ if(!sessionStorage.getItem('__o')){ localStorage.setItem('%s', JSON.stringify({stages:{n001:{best:1,hio:true,bestScore:500,rev:1},n002:{best:2,hio:false,bestScore:300,rev:1},n022:{best:2,hio:false,bestScore:400,rev:3},n061:{best:2,hio:false,bestScore:410,rev:4}},sc:2})); localStorage.setItem('%s', JSON.stringify({v:1,events:[{id:'o1',date:'2026-12-25',title:'前のページの予定',color:'red'}]})); sessionStorage.setItem('__o','1'); } }catch(e){}""" % (SAVE_KEY, CAL_KEY))
+    po.add_init_script("""try{ if(!sessionStorage.getItem('__o')){ localStorage.setItem('%s', JSON.stringify({stages:{n001:{best:1,hio:true,bestScore:500,rev:1},n002:{best:2,hio:false,bestScore:300,rev:1},n022:{best:2,hio:false,bestScore:400,rev:3},n081:{best:2,hio:false,bestScore:410,rev:3}},sc:2})); localStorage.setItem('%s', JSON.stringify({v:1,events:[{id:'o1',date:'2026-12-25',title:'前のページの予定',color:'red'}]})); sessionStorage.setItem('__o','1'); } }catch(e){}""" % (SAVE_KEY, CAL_KEY))
     po.goto('https://art.local/'); po.wait_for_function('()=>window.__game&&window.__game.G'); po.wait_for_timeout(600)
     ok(not po.evaluate("document.querySelector('.kyb-bar')") and not po.evaluate("document.getElementById('other-games-slot')"), '前のページ用は 帯・空き場所なし（引き継ぎだけ）')
     open_settings(po)
@@ -318,10 +318,10 @@ with sync_playwright() as p:
         pp.locator('#edDlgBtns button', has_text='上書きする').click()
     pp.wait_for_function('()=>window.__game&&window.__game.G'); pp.wait_for_timeout(600)
     # 第3.75版：1〜20面は作りなおした（rev 10）。前のページ（第3.70版）の 1面・2面の記録は「クリア済み」として移り、ベストは新しく始まる。
-    #   前のベストは ichinyan-bowl-arch-s20-v375 に残る。作りなおしていない面（61面）のベストはそのまま移る（くわしくは test_web_stages20.py）。第3.77版：22面は作りなおした（rev 11・控えは ichinyan-bowl-arch-s40-v377）
-    st = pp.evaluate("(()=>{const s=__game.save().stages, a=JSON.parse(localStorage.getItem('ichinyan-bowl-arch-s20-v375')||'{}').stages||{}; const a7=JSON.parse(localStorage.getItem('ichinyan-bowl-arch-s40-v377')||'{}').stages||{}; return [ s.n001, s.n002, (s.n061||{}).best, (a.n001||{}).best, (a.n002||{}).best, (s.n022||{}).best, (s.n022||{}).rev, (a7.n022||{}).best ];})()")
+    #   前のベストは ichinyan-bowl-arch-s20-v375 に残る。作りなおしていない面（81面）のベストはそのまま移る（くわしくは test_web_stages20.py）。第3.77版：22面は作りなおした（rev 11・控えは ichinyan-bowl-arch-s40-v377）
+    st = pp.evaluate("(()=>{const s=__game.save().stages, a=JSON.parse(localStorage.getItem('ichinyan-bowl-arch-s20-v375')||'{}').stages||{}; const a7=JSON.parse(localStorage.getItem('ichinyan-bowl-arch-s40-v377')||'{}').stages||{}; return [ s.n001, s.n002, (s.n081||{}).best, (a.n001||{}).best, (a.n002||{}).best, (s.n022||{}).best, (s.n022||{}).rev, (a7.n022||{}).best ];})()")
     ok(st[0] == {'best': None, 'hio': False, 'bestScore': None, 'rev': 10} and st[1] == {'best': None, 'hio': False, 'bestScore': None, 'rev': 10} and st[2] == 2 and st[3:] == [1, 2, None, 11, 2],
-       '前のページの記録が Web 版に移る（1面・2面はクリア済み＝ベストは新しく・前のベストは控えに残る／61面のベストはそのまま／第3.77版で作りなおした22面は新しく・前のベストは控えに）', st)
+       '前のページの記録が Web 版に移る（1面・2面はクリア済み＝ベストは新しく・前のベストは控えに残る／81面のベストはそのまま／第3.77版で作りなおした22面は新しく・前のベストは控えに）', st)
     ok('前のページの予定' not in (pp.evaluate("()=>localStorage.getItem('%s')" % CAL_KEY) or ''), '前のページのカレンダーの予定は移らない')
     ok(not errP, 'Web 版（入れる側）エラー 0', errP)
     ctxP.close()
