@@ -108,21 +108,21 @@ with sync_playwright() as pw:
     # ---------------- 4：記録 ----------------
     print('[4 記録：前の記録は写して残す・新しく始まる・お知らせは1回]')
     OLD = {'stages': {'n001': {'best': 1, 'hio': True, 'bestScore': 1500, 'rev': 1, 'ch3': True, 'rh': 2}, 'n003': {'best': 2, 'hio': False, 'bestScore': 800, 'rev': 2}, 'n011': {'best': 3, 'hio': False, 'bestScore': 300, 'rev': 4, 'rb': 1},
-                      'n020': {'best': 2, 'hio': False, 'bestScore': 700, 'rev': 3}, 'n081': {'best': 2, 'hio': True, 'bestScore': 900, 'rev': 3}, 'b01': {'best': 3, 'hio': False, 'bestScore': 400, 'rev': 2}}, 'sc': 2, 'pm': 1700000000000, 'skin': 'yu'}
+                      'n020': {'best': 2, 'hio': False, 'bestScore': 700, 'rev': 3}, 'b09': {'best': 2, 'hio': True, 'bestScore': 900, 'rev': 2}, 'b01': {'best': 3, 'hio': False, 'bestScore': 400, 'rev': 2}}, 'sc': 2, 'pm': 1700000000000, 'skin': 'yu'}
     for k in range(2, 21):
         OLD['stages'].setdefault('n%03d' % k, {'best': 3, 'hio': False, 'bestScore': 100, 'rev': 1})
-    GH = {'v': 1, 's': {'n001': {'r': 1, 'n': 1, 'sc': 1500, 'd': [0.05], 'p': [[[2.5, 5.5, 0], [2.5, 2.5, 0]]]}, 'n081': {'r': 3, 'n': 1, 'sc': 900, 'd': [0.05], 'p': [[[1.5, 1.5, 0], [2.5, 2.5, 0]]]}}}
+    GH = {'v': 1, 's': {'n001': {'r': 1, 'n': 1, 'sc': 1500, 'd': [0.05], 'p': [[[2.5, 5.5, 0], [2.5, 2.5, 0]]]}, 'b09': {'r': 2, 'n': 1, 'sc': 900, 'd': [0.05], 'p': [[[1.5, 1.5, 0], [2.5, 2.5, 0]]]}}}
     init = """try{ if(!localStorage.getItem('__seed')){ localStorage.setItem('__seed','1'); localStorage.setItem('%s', %s); localStorage.setItem('%s', %s); localStorage.setItem('ichinyan-bowl-skin','yu'); localStorage.setItem('ichinyan-bowl-skin363','1'); localStorage.setItem('ichinyan-bowl-cal', '{"keep":1}'); localStorage.setItem('ichinyan-bowl-login-v1', JSON.stringify({d:'2099-01-01',n:1,wk:0})); } }catch(e){}""" % (SAVE_KEY, json.dumps(json.dumps(OLD)), GHOST_KEY, json.dumps(json.dumps(GH)))
     ctx, pg, errs = open_page(b, init=init)
     sv = pg.evaluate("__game.save()")
     ok(sv['stages']['n001'] == {'best': None, 'hio': False, 'bestScore': None, 'rev': 10} and sv['stages']['n019'] == {'best': None, 'hio': False, 'bestScore': None, 'rev': 11}, '1面（と 第3.77版で直した19面）：クリア済みのまま ベスト・HIO・得点・ルートの印は新しく始まる', sv['stages']['n001'])
     ok(all(sv['stages']['n%03d' % k]['best'] is None and sv['stages']['n%03d' % k]['rev'] == (11 if k in (7, 11, 17, 19, 20) else 10) for k in range(1, 21)), '1〜20面ぜんぶ 新しく始まる（rev 10。7・11・17・19・20面は rev 11）')
-    ok(sv['stages']['n081'] == OLD['stages']['n081'] and sv['stages']['b01'] == OLD['stages']['b01'], '81面とボスの記録はそのまま', [sv['stages']['n081'], sv['stages']['b01']])
-    ok(pg.evaluate("__game.nextStageIndex()") == 20, '進み（開いた面）はそのまま：次は21面（この確かめの記録は 1〜20・81面）', pg.evaluate("__game.nextStageIndex()"))
+    ok(sv['stages']['b09'] == OLD['stages']['b09'] and sv['stages']['b01'] == OLD['stages']['b01'], 'ボス（b09・b01）の記録はそのまま', [sv['stages']['b09'], sv['stages']['b01']])
+    ok(pg.evaluate("__game.nextStageIndex()") == 20, '進み（開いた面）はそのまま：次は21面（この確かめの記録は 1〜20面・ボス。第3.80版で 81面も作りなおしたので、例をボス b09 に変えた）', pg.evaluate("__game.nextStageIndex()"))
     ar = json.loads(pg.evaluate("localStorage.getItem('%s')" % ARCH) or 'null')
-    ok(ar and ar['stages']['n001'] == OLD['stages']['n001'] and ar['stages']['n011'] == OLD['stages']['n011'] and len(ar['stages']) == 20 and 'n081' not in ar['stages'], '前の記録は %s に そのまま残る（20面ぶん・81面は入れない）' % ARCH, ar)
+    ok(ar and ar['stages']['n001'] == OLD['stages']['n001'] and ar['stages']['n011'] == OLD['stages']['n011'] and len(ar['stages']) == 20 and 'b09' not in ar['stages'], '前の記録は %s に そのまま残る（20面ぶん・ボスは入れない）' % ARCH, ar)
     gh = pg.evaluate("()=>{ __game.ghLoad(); return [JSON.parse(localStorage.getItem('%s')||'null'), JSON.parse(localStorage.getItem('%s')||'null')]; }" % (GH_ARCH, GHOST_KEY))
-    ok(gh[0] and gh[0]['s'].get('n001') == GH['s']['n001'] and 'n001' not in gh[1]['s'] and gh[1]['s'].get('n081') == GH['s']['n081'], '前のゴースト（1面）は %s に残り、81面のゴーストはそのまま' % GH_ARCH, gh)
+    ok(gh[0] and gh[0]['s'].get('n001') == GH['s']['n001'] and 'n001' not in gh[1]['s'] and gh[1]['s'].get('b09') == GH['s']['b09'], '前のゴースト（1面）は %s に残り、ボス b09 のゴーストはそのまま' % GH_ARCH, gh)
     ok(pg.evaluate("localStorage.getItem('ichinyan-bowl-skin')") == 'yu' and pg.evaluate("localStorage.getItem('ichinyan-bowl-cal')") == '{"keep":1}', 'きせかえ・カレンダーはさわらない')
     ok(pg.evaluate("localStorage.getItem('%s')" % NOTE) == '0', 'お知らせは まだ（ホームで出す）')
     to_home(pg)
