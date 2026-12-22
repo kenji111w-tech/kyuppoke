@@ -24,6 +24,10 @@ URLPATH = os.environ.get('S20_URLPATH', REPO.name + '/')
 J379 = json.loads((REPO / 'tests' / 'stages379.json').read_text(encoding='utf-8'))
 NEW = J379['stages']                                   # 第3.79版で作りなおした面（rev 13）
 ORDER = ['n061', 'n062', 'n063', 'n066', 'n067', 'n068', 'n065', 'n064', 'n069', 'n070', 'n071', 'n072', 'n073', 'n074', 'n075', 'n076', 'n078', 'n079', 'n077', 'n080']   # 61〜80面の id（並びは前から この順）
+J380 = json.loads((REPO / 'tests' / 'stages380.json').read_text(encoding='utf-8'))
+OVR = {d['id']: d for d in J380['stages'] if d['id'] in ORDER}     # 第3.80版でまた直した 61〜80面（72面＝n072：rev 14）
+REV14 = sorted(OVR)
+NEW = [OVR.get(d['id'], d) for d in NEW]
 DATA = sorted([d for d in NEW if d['id'] in ORDER], key=lambda d: ORDER.index(d['id']))
 BOT_JS = (REPO / 'tests' / 'stages20_bot.js').read_text(encoding='utf-8') + '\n' + (REPO / 'tests' / 'stages40_bot.js').read_text(encoding='utf-8')
 SAVE_KEY, GHOST_KEY = 'ichinyan-bowl-save-v3', 'ichinyan-bowl-ghost'
@@ -78,7 +82,7 @@ with sync_playwright() as pw:
         intro:document.getElementById('introName').textContent, label:document.getElementById('introLabel').textContent, rt:!!g.HIO_ROUTES[s.id], ch:g.STAGE_CH[s.id]||null, gim:g.INTRO_GIM[s.id]||null, ng:s.newGimmick||null, na:s.needAbil||null, map:s.map }; }); }""", IDX)
     ok(len(DATA) == 20 and [d['id'] for d in DATA] == ORDER, '61〜80面は ぜんぶ作りなおした面（20面）', [d['id'] for d in DATA])
     for n, d, x in zip(range(61, 81), DATA, info):
-        good = x['id'] == d['id'] and x['name'] == d['name'] and x['intro'] == d['name'] and x['label'] == 'STAGE %d' % n and x['par'] == 2 and x['rev'] == d['rev'] == 13 and x['W'] == len(d['map'][0]) and x['H'] == len(d['map']) and x['en'] >= 3 and x['rt'] and x['ch'] == d['ch'] and x['ng'] is None and x['na'] is None
+        good = x['id'] == d['id'] and x['name'] == d['name'] and x['intro'] == d['name'] and x['label'] == 'STAGE %d' % n and x['par'] == 2 and x['rev'] == d['rev'] == (14 if d['id'] in REV14 else 13) and x['W'] == len(d['map'][0]) and x['H'] == len(d['map']) and x['en'] >= 3 and x['rt'] and x['ch'] == d['ch'] and x['ng'] is None and x['na'] is None
         ok(good, '%d面（%s）「%s」が読みこめる（%dx%d・敵 %d 体・rev %d・ルートあり）' % (n, d['id'], d['name'], x['W'], x['H'], x['en'], d['rev']), x)
         ok(x['gim'] is None and x['hint'] is None, '%d面は名札の一言なし（仕掛けが初めて出る面だけ）' % n, x['hint'])
         ok(d['ch'][0] != 'under', '%d面の★3 の課題は「打数だけ」でない（%s）' % (n, d['ch']), d['ch'])
@@ -112,14 +116,11 @@ with sync_playwright() as pw:
                         if mp[yy][xx] in 'rctkfgjzp': bad.append((d['id'], xx, yy))
     ok(not bad, 'コンベアの流れの先に敵（カップ）を置いていない（コンベアまかせでカップに入らない）', bad)
     # 1本道でない：ホールインワンのほかに 2打の道が2つ以上。しかも「1打目でたおす敵の組」がちがう道がある（同じ倒し方で打ち方だけちがうものは数えない）
-    # 72面（n072：敵が3体とも坂の上）・80面（n080：7体）は、設計の数え方（1打目のかたまり → 決まった2打目の候補）では 2打の道が数えられなかった。bot は 2打でクリアしている（下の [3]）。ここでは別あつかいにして、bot が 6回のうち1回は 2打以内でクリアすることを確かめる
-    ROUTE_EXC = {'n072', 'n080'}
-    few = [(d['id'], d['stats']['route_sigs']) for d in DATA if d['id'] not in ROUTE_EXC and len(set((x['o'], x['sig']) for x in d['stats']['routes2'])) < 2]
-    ok(not few, '2打でクリアできる道が2つ以上（72・80面は別あつかい）', few)
-    exc = [(d['id'], d['stats']['bot_strokes']) for d in DATA if d['id'] in ROUTE_EXC and not any(x is not None and x <= 2 for x in d['stats']['bot_strokes'])]
-    ok(not exc, '72・80面：bot が 2打以内でクリアした回がある（2打の道はある）', exc)
-    same1 = [(d['id'], d['stats']['route_sigs']) for d in DATA if d['id'] not in ROUTE_EXC and len(set(frozenset(x['sig']) for x in d['stats']['routes2'])) < 2]
-    ok(not same1, '2打の道は「1打目でたおす敵の組」がちがうものが2つ以上（打ち方だけのちがいは数えない。72・80面は別あつかい）', same1)
+    # 第3.80版：72面（n072）は敵を1体 下の段に置きなおして（rev 14）道が3つに。80面（n080・7体が1本の線）は 面は変えずに、細かい表（1°×0.02）で数えなおした（1打目で 3〜6体たおす道。stats.routes_note）
+    few = [(d['id'], d['stats']['route_sigs']) for d in DATA if len(set((x['o'], x['sig']) for x in d['stats']['routes2'])) < 2]
+    ok(not few, '2打でクリアできる道が2つ以上（別あつかいの面は無し）', few)
+    same1 = [(d['id'], d['stats']['route_sigs']) for d in DATA if len(set(frozenset(x['sig']) for x in d['stats']['routes2'])) < 2]
+    ok(not same1, '2打の道は「1打目でたおす敵の組」がちがうものが2つ以上（打ち方だけのちがいは数えない）', same1)
     wide = [(d['id'], d['stats']['awin'], d['stats']['rate']) for d in DATA if d['stats']['awin'][1] - d['stats']['awin'][0] + 1 > 10 or d['stats']['rate'] > 2.5]
     ok(not wide, 'ホールインワンは 入れすぎでない（角度の窓 10°まで・率 2.5%まで）', wide)
     thin = [(d['id'], d['stats']['awin'], d['stats']['pwin']) for d in DATA if d['stats']['awin'][1] - d['stats']['awin'][0] + 1 < 2 or d['stats']['pwin'][1] - d['stats']['pwin'][0] + 0.01 < 0.04 - 1e-9]
@@ -161,7 +162,7 @@ with sync_playwright() as pw:
     GH = {'v': 1, 's': {'n041': dict(G1, r=12), 'n062': dict(G1, r=3, n=2), 'n064': dict(G1, r=4), 'b09': dict(G1, r=2, n=2)}}
     ctx, pg, errs = open_page(b, init=seed(OLD, GH, SEEN))
     sv = pg.evaluate("__game.save()")
-    ok(all(sv['stages'][i] == {'best': None, 'hio': False, 'bestScore': None, 'rev': 13} for i in NEWIDS), '第3.79版で作りなおした面（%d面）：クリア済みのまま ベスト・HIO・得点・ルートの印は新しく始まる' % len(NEWIDS), [sv['stages']['n062'], sv['stages']['n080']])
+    ok(all(sv['stages'][i] == {'best': None, 'hio': False, 'bestScore': None, 'rev': 14 if i in REV14 else 13} for i in NEWIDS), '第3.79版で作りなおした面（%d面）：クリア済みのまま ベスト・HIO・得点・ルートの印は新しく始まる' % len(NEWIDS), [sv['stages']['n062'], sv['stages']['n080']])
     same = ['n001', 'n019', 'n041', 'n060', 'b07', 'b09']; same = [k for k in same if k not in NEWIDS]
     ok(all(sv['stages'][k] == OLD['stages'][k] for k in same), '変えていない面（%s）の記録はそのまま' % '・'.join(same), [sv['stages']['n041'], sv['stages']['b09']])
     ok(pg.evaluate("__game.nextStageIndex()") == 80, '進み（開いた面）はそのまま：次は81面', pg.evaluate("__game.nextStageIndex()"))
@@ -176,7 +177,8 @@ with sync_playwright() as pw:
     to_home(pg)
     pg.wait_for_function("()=>!document.getElementById('s20Pop').hidden", timeout=5000)
     txt = pg.locator('#s20Pop').inner_text()
-    ok(txt.strip().startswith('61〜80面が新しくなりました') and '消さずに' in txt and 'ステージ 61〜80 を' in txt, 'ホームで「61〜80面が新しくなりました」が出る', txt)
+    T1 = '61〜100' if REV14 else '61〜80'   # 第3.80版でまた直した面（72面）の記録があると、第3.80版のお知らせとまとめて「61〜100面」になる
+    ok(txt.strip().startswith(T1 + '面が新しくなりました') and '消さずに' in txt and ('ステージ ' + T1 + ' を') in txt, 'ホームで「%s面が新しくなりました」が出る' % T1, txt)
     box = pg.locator('#s20Pop .lb-card').bounding_box()
     ok(box and box['x'] >= 0 and box['x'] + box['width'] <= 390 and box['y'] >= 0 and box['y'] + box['height'] <= 844, 'お知らせの札は画面の中', box)
     ok(pg.evaluate("localStorage.getItem('%s')" % NOTE) == '1', '出したら 印が付く（1回だけ）')

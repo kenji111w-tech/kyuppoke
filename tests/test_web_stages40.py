@@ -27,7 +27,11 @@ NEW = J377['stages']                                   # 第3.77版で作りな�
 NEW40 = [d for d in NEW if int(d['id'][1:]) > 20]
 J378 = json.loads((REPO / 'tests' / 'stages378.json').read_text(encoding='utf-8'))
 OVR = {d['id']: d for d in J378['stages'] if int(d['id'][1:]) <= 40}     # 第3.78版で直した 1〜40面（22・26 は rev 12。33・39 は地図・rev はそのまま、ルートと★3 の課題だけ）
+J380 = json.loads((REPO / 'tests' / 'stages380.json').read_text(encoding='utf-8'))
+OVR.update({d['id']: d for d in J380['stages'] if int(d['id'][1:]) <= 40})     # 第3.80版でまた直した 1〜40面（26面：rev 14。おやつなしの2打の道）
 REV12 = [i for i, d in OVR.items() if d['rev'] == 12]
+REV14 = [i for i, d in OVR.items() if d['rev'] == 14]
+REVOF = lambda i: 14 if i in REV14 else 12 if i in REV12 else 11
 NEW = [OVR.get(d['id'], d) for d in NEW]; NEW40 = [OVR.get(d['id'], d) for d in NEW40]
 DATA = sorted(NEW40 + J377['keep376'], key=lambda d: d['id'])   # 21〜40面のうち 作りなおした面ぜんぶ
 BOT_JS = (REPO / 'tests' / 'stages20_bot.js').read_text(encoding='utf-8') + '\n' + (REPO / 'tests' / 'stages40_bot.js').read_text(encoding='utf-8')
@@ -89,7 +93,7 @@ with sync_playwright() as pw:
         if d.get('intro'): ok(x['hint'] == d['intro'] and x['gim'] == d['intro'], '%d面の名札の一言「%s」' % (n, d['intro']), x['hint'])
         else: ok(x['gim'] is None, '%d面は名札の一言なし（仕掛けが初めて出る面だけ）' % n, x['hint'])
         if d.get('needAbil'): ok(x['abk'] == d['needAbil'] and d['route']['c'][5] is not None and d['ch'] == ['abil'], '%d面：おやつ（%s）の面。ルートは おやつを使う・★3 は「おやつを使ってクリア」' % (n, d['needAbil']), x['abk'])
-    ok(all(d['rev'] == (12 if d['id'] in REV12 else 11) for d in NEW) and all(d['rev'] == 10 for d in J377['keep376']), '第3.77版で作りなおした面は rev 11（第3.78版でまた直した %s は rev 12）・第3.76版のままの面は rev 10' % '・'.join(REV12))
+    ok(all(d['rev'] == REVOF(d['id']) for d in NEW) and all(d['rev'] == 10 for d in J377['keep376']), '第3.77版で作りなおした面は rev 11（第3.78版でまた直した %s は rev 12）・第3.76版のままの面は rev 10' % '・'.join(REV12))
     revs = pg.evaluate("(ids)=>ids.map(id=>__game.STAGE_REV.get(id))", list(KEEP_REV))
     ok(revs == list(KEEP_REV.values()), '変えていない面（ボス・18面・ボス b09）は rev が前のまま', revs)
     gim = pg.evaluate("__game.STAGES.slice(20,40).map(s=>s.newGimmick||'')")
@@ -147,7 +151,7 @@ with sync_playwright() as pw:
                         'n023': {'r': 10, 'n': 1, 'sc': 800, 'd': [0.05], 'p': [[[1.5, 1.5, 0], [2.5, 2.5, 0]]]}, 'n041': {'r': 12, 'n': 2, 'sc': 700, 'd': [0.05], 'p': [[[1.5, 1.5, 0], [2.5, 2.5, 0]]]}}}
     ctx, pg, errs = open_page(b, init=seed(OLD, GH, "localStorage.setItem('%s','1'); localStorage.setItem('ichinyan-bowl-s20-note','1');" % NOTE6))
     sv = pg.evaluate("__game.save()")
-    ok(all(sv['stages'][i] == {'best': None, 'hio': False, 'bestScore': None, 'rev': 12 if i in REV12 else 11} for i in NEWIDS), '第3.77版で作りなおした面（%d面）：クリア済みのまま ベスト・HIO・得点・ルートの印は新しく始まる' % len(NEWIDS), [sv['stages']['n022'], sv['stages']['n019']])
+    ok(all(sv['stages'][i] == {'best': None, 'hio': False, 'bestScore': None, 'rev': REVOF(i)} for i in NEWIDS), '第3.77版で作りなおした面（%d面）：クリア済みのまま ベスト・HIO・得点・ルートの印は新しく始まる' % len(NEWIDS), [sv['stages']['n022'], sv['stages']['n019']])
     ok(all(sv['stages'][k] == OLD['stages'][k] for k in ['n001', 'n006', 'n018', 'b03', 'n041'] + K376), '変えていない面（1・6・18面・第3.76版の面・ボス・41面）の記録はそのまま', [sv['stages']['n021'], sv['stages']['n041']])
     ok(pg.evaluate("__game.nextStageIndex()") == 41, '進み（開いた面）はそのまま：次は42面', pg.evaluate("__game.nextStageIndex()"))
     ar = json.loads(pg.evaluate("localStorage.getItem('%s')" % ARCH) or 'null')
@@ -165,8 +169,8 @@ with sync_playwright() as pw:
     to_home(pg)
     pg.wait_for_function("()=>!document.getElementById('s20Pop').hidden", timeout=5000)
     txt = pg.locator('#s20Pop').inner_text()
-    T1 = '21〜60面が新しくなりました' if REV12 else '21〜40面が新しくなりました'
-    ok(txt.strip().startswith(T1) and '消さずに' in txt and ('ステージ 21〜60 を' if REV12 else 'ステージ 21〜40 を') in txt, 'ホームで「%s」が出る（第3.77版・第3.78版のお知らせは1つにまとめる）' % T1, txt)
+    T1 = '21〜100面が新しくなりました' if REV14 else '21〜60面が新しくなりました' if REV12 else '21〜40面が新しくなりました'   # 第3.80版でまた直した面（26面）の記録があると、第3.80版のお知らせとまとめて「21〜100面」になる
+    ok(txt.strip().startswith(T1) and '消さずに' in txt and ('ステージ 21〜100 を' if REV14 else 'ステージ 21〜60 を' if REV12 else 'ステージ 21〜40 を') in txt, 'ホームで「%s」が出る（第3.77版・第3.78版のお知らせは1つにまとめる）' % T1, txt)
     box = pg.locator('#s20Pop .lb-card').bounding_box()
     ok(box and box['x'] >= 0 and box['x'] + box['width'] <= 390 and box['y'] >= 0 and box['y'] + box['height'] <= 844, 'お知らせの札は画面の中', box)
     ok(pg.evaluate("localStorage.getItem('%s')" % NOTE) == '1', '出したら 印が付く（1回だけ）')
@@ -192,7 +196,8 @@ with sync_playwright() as pw:
     to_home(pg)
     pg.wait_for_function("()=>!document.getElementById('s20Pop').hidden", timeout=5000)
     txt = pg.locator('#s20Pop').inner_text()
-    ok(txt.strip().startswith(T1), '第3.75版の記録：お知らせは1つ「%s」' % T1, txt)
+    T1b = '21〜60面が新しくなりました' if REV12 else '21〜40面が新しくなりました'   # この記録には 26面が無い → 第3.80版のお知らせは まざらない
+    ok(txt.strip().startswith(T1b), '第3.75版の記録：お知らせは1つ「%s」' % T1b, txt)
     ok(pg.evaluate("[localStorage.getItem('%s'), localStorage.getItem('%s'), localStorage.getItem('ichinyan-bowl-s20-note')]" % (NOTE6, NOTE)) == ['1', '1', None], '第3.76版・第3.77版の両方に「出した」の印（1〜20面のお知らせは関係なし）')
     a2 = pg.evaluate("[JSON.parse(localStorage.getItem('%s')).stages, JSON.parse(localStorage.getItem('%s')).stages]" % (ARCH6, ARCH))
     ok(a2[0].get('n021') == OLD1['stages']['n021'] and a2[1].get('n022') == OLD1['stages']['n022'] and a2[1].get('n023') == OLD1['stages']['n023'] and 'n021' not in a2[1] and a2[1].get('n019') == OLD1['stages']['n019'], '控え：21面は第3.76版のキーに・22・23・19面は第3.77版のキーに残る', a2)
