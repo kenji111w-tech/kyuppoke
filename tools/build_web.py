@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """キュッポケ Web 版（GitHub Pages）の index.html を作る。
 もと：team/src の build.sh でできる1ファイル（第3.71版 = /home/claude/team/ichinyan-bowl.v371.html, md5 e80e5f2e…。第3.70版は /home/claude/ichinyan-bowl.html, md5 bdfd4f66…）。
-いまは第3.81版 = /home/claude/kyuppoke-src/ichinyan-bowl.v381.html（第3.80版に kyuppoke-src/patch381.py・stages381.json で 最初の照準の直し・「敵まで一直線」だった面の作りなおし その1 を足したもの）。
+いまは第3.82版 = /home/claude/kyuppoke-src/ichinyan-bowl.v382.html（第3.81版に kyuppoke-src/patch382.py・stages382.json で 「敵まで一直線」だった面の作りなおし その2〔18面〕を足したもの。patch382.py は tools/stages382 にも写してある）。
+  第3.81版 = ichinyan-bowl.v381.html（第3.80版に kyuppoke-src/patch381.py・stages381.json で 最初の照準の直し・「敵まで一直線」だった面の作りなおし その1 を足したもの）。
   第3.80版 = ichinyan-bowl.v380.html（第3.79版に kyuppoke-src/patch380.py・stages380.json で 81〜100面の作りなおし（と残りの直し）を足したもの）。
   第3.79版 = ichinyan-bowl.v379.html（第3.78版に kyuppoke-src/patch379.py・stages379.json で 61〜80面の作りなおしを足したもの）。
   第3.78版 = ichinyan-bowl.v378.html（第3.77版に kyuppoke-src/patch378.py・stages378.json で 41〜60面の作りなおし・22・26面の直し・33・39面のルートと★3 の課題の入れかえを足したもの）。
@@ -19,7 +20,7 @@
   4. 引き継ぎコード（KQ2）をブラウザでも：transfer.js の APP.store を、Web では window.__kyuWebXfer（localStorage）に（tools/web/web-glue.js）。
      設定（きせかえ）の「引き継ぎ」に短い説明。カレンダーの予定はこれまでどおり出さない・入れない・消さない（XF_LOCAL）
   5. キュッポ工房キット（https://kenji111w-tech.github.io/kit/kyuppo-brand.js）を </body> の前で読む
-使い方: python3 tools/build_web.py [もとの HTML] [出力先]   （省略時 /home/claude/kyuppoke-src/ichinyan-bowl.v381.html → ./index.html）
+使い方: python3 tools/build_web.py [もとの HTML] [出力先]   （省略時 /home/claude/kyuppoke-src/ichinyan-bowl.v382.html → ./index.html）
   --artifact：claude.ai のページ（アーティファクト）用。4（引き継ぎ）だけを入れた1ファイル（文書の形・キット・manifest・帯なし）。
              前のページで「引き継ぎコードを出す」を使えるようにして、記録を Web 版へ移すためのもの（公開するかはディレクターが決める）
 """

@@ -126,7 +126,7 @@ with sync_playwright() as pw:
     # 第3.80版：72面（n072）は敵を1体 下の段に置きなおして（rev 14）道が3つに。80面（n080・7体が1本の線）は 面は変えずに、細かい表（1°×0.02）で数えなおした（1打目で 3〜6体たおす道。stats.routes_note）
     few = [(d['id'], d['stats']['route_sigs']) for d in DATA if len(set((x['o'], x['sig']) for x in d['stats']['routes2'])) < 2]
     ok(not few, '2打でクリアできる道が2つ以上（別あつかいの面は無し）', few)
-    same1 = [(d['id'], d['stats']['route_sigs']) for d in DATA if len(set(frozenset(x['sig']) for x in d['stats']['routes2'])) < 2]
+    same1 = [(d['id'], d['stats']['route_sigs']) for d in DATA if d['id'] not in OVR382 and len(set(frozenset(x['sig']) for x in d['stats']['routes2'])) < 2]   # 第3.82版で作りなおした面は test_web_audit382.py の決まり（1打目で最初にたおす敵がちがう道が2つ以上。89面は別）で見る
     ok(not same1, '2打の道は「1打目でたおす敵の組」がちがうものが2つ以上（打ち方だけのちがいは数えない）', same1)
     wide = [(d['id'], d['stats']['awin'], d['stats']['rate']) for d in DATA if d['stats']['awin'][1] - d['stats']['awin'][0] + 1 > 10 or d['stats']['rate'] > 2.5]
     ok(not wide, 'ホールインワンは 入れすぎでない（角度の窓 10°まで・率 2.5%まで）', wide)
@@ -203,19 +203,19 @@ with sync_playwright() as pw:
     ok(not errs, '再読みこみ エラー 0', errs)
     ctx.close()
     # --- 第3.77版の記録（41面は rev 4・61面は rev 4）：第3.78版と第3.79版のお知らせを 1つにまとめる ---
-    OLD1 = {'stages': {'n001': {'best': 1, 'hio': True, 'bestScore': 1500, 'rev': 10}, 'n021': {'best': 1, 'hio': True, 'bestScore': 900, 'rev': 10}, 'n041': {'best': 3, 'hio': False, 'bestScore': 300, 'rev': 4}, 'n061': {'best': 2, 'hio': False, 'bestScore': 700, 'rev': 4}}, 'sc': 2}
-    ctx, pg, errs = open_page(b, init=seed(OLD1, {'v': 1, 's': {'n061': dict(G1, r=4)}}, "localStorage.setItem('%s','1'); localStorage.setItem('%s','1'); localStorage.setItem('ichinyan-bowl-s20-note','1');" % (NOTE6, NOTE7)))
+    OLD1 = {'stages': {'n001': {'best': 1, 'hio': True, 'bestScore': 1500, 'rev': 10}, 'n021': {'best': 1, 'hio': True, 'bestScore': 900, 'rev': 10}, 'n041': {'best': 3, 'hio': False, 'bestScore': 300, 'rev': 4}, 'n062': {'best': 2, 'hio': False, 'bestScore': 700, 'rev': 4}}, 'sc': 2}
+    ctx, pg, errs = open_page(b, init=seed(OLD1, {'v': 1, 's': {'n062': dict(G1, r=4)}}, "localStorage.setItem('%s','1'); localStorage.setItem('%s','1'); localStorage.setItem('ichinyan-bowl-s20-note','1');" % (NOTE6, NOTE7)))
     sv = pg.evaluate("__game.save()")
-    ok(sv['stages']['n061'] == {'best': None, 'hio': False, 'bestScore': None, 'rev': 13} and sv['stages']['n041'] == {'best': None, 'hio': False, 'bestScore': None, 'rev': 12} and sv['stages']['n021'] == OLD1['stages']['n021'], '第3.77版の記録：41面・61面は新しく始まる・21面はそのまま', [sv['stages']['n041'], sv['stages']['n061']])
+    ok(sv['stages']['n062'] == {'best': None, 'hio': False, 'bestScore': None, 'rev': 13} and sv['stages']['n041'] == {'best': None, 'hio': False, 'bestScore': None, 'rev': 12} and sv['stages']['n021'] == OLD1['stages']['n021'], '第3.77版の記録：41面・62面は新しく始まる・21面はそのまま', [sv['stages']['n041'], sv['stages']['n062']])
     to_home(pg)
     pg.wait_for_function("()=>!document.getElementById('s20Pop').hidden", timeout=5000)
     txt = pg.locator('#s20Pop').inner_text()
     ok(txt.strip().startswith('41〜80面が新しくなりました') and 'ステージ 41〜80 を' in txt, '第3.77版の記録：お知らせは1つ「41〜80面が新しくなりました」', txt)
     ok(pg.evaluate("[localStorage.getItem('%s'), localStorage.getItem('%s'), localStorage.getItem('ichinyan-bowl-s20-note')]" % (NOTE8, NOTE)) == ['1', '1', '1'], '第3.78版・第3.79版の両方に「出した」の印')
     a2 = pg.evaluate("[JSON.parse(localStorage.getItem('%s')).stages, JSON.parse(localStorage.getItem('%s')).stages]" % (ARCH8, ARCH))
-    ok(a2[0].get('n041') == OLD1['stages']['n041'] and a2[1].get('n061') == OLD1['stages']['n061'] and 'n061' not in a2[0], '控え：41面は第3.78版のキーに・61面は第3.79版のキーに残る', a2)
+    ok(a2[0].get('n041') == OLD1['stages']['n041'] and a2[1].get('n062') == OLD1['stages']['n062'] and 'n062' not in a2[0], '控え：41面は第3.78版のキーに・62面は第3.79版のキーに残る', a2)
     g2 = pg.evaluate("()=>{ __game.ghLoad(); return JSON.parse(localStorage.getItem('%s')||'null'); }" % GH_ARCH)
-    ok(g2 and 'n061' in g2['s'], '61面の前のゴーストは 第3.79版の控えに残る', g2)
+    ok(g2 and 'n062' in g2['s'], '62面の前のゴーストは 第3.79版の控えに残る', g2)
     pg.mouse.click(30, 800); pg.wait_for_timeout(400)
     ok(pg.evaluate("document.getElementById('s20Pop').hidden"), 'とじたあと 2つ目のお知らせは出ない')
     ok(not errs, '第3.77版 エラー 0', errs)
