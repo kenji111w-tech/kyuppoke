@@ -33,6 +33,7 @@ OVR.update({i: d for i, d in OVR381.items() if i in ORDER}); REV15 = sorted(i fo
 J382 = json.loads((REPO / 'tests' / 'stages382.json').read_text(encoding='utf-8'))
 OVR382 = {d['id']: d for d in J382['stages']}     # 第3.82版でまた直した面（一直線の直し その2：rev 16）
 OVR382.update({d['id']: d for d in json.loads((REPO / 'tests' / 'stages383.json').read_text(encoding='utf-8'))['stages']})   # 第3.83版でまた直した面（一直線の直し その3：rev 17）も 同じあつかい（test_web_audit383.py の決まりで見る）
+OVR382.update({d['id']: d for d in json.loads((REPO / 'tests' / 'stages384.json').read_text(encoding='utf-8'))['stages']})   # 第3.84版でまた直した面（一直線の直し その4：rev 18）
 OVR.update({i: d for i, d in OVR382.items() if i in ORDER}); REV16 = sorted(i for i in OVR382 if i in ORDER)
 REVOF = lambda i: OVR382[i]['rev'] if i in REV16 else 15 if i in REV15 else 14 if i in REV14 else 13
 NEW = [OVR.get(d['id'], d) for d in NEW]
@@ -204,10 +205,10 @@ with sync_playwright() as pw:
     ok(not errs, '再読みこみ エラー 0', errs)
     ctx.close()
     # --- 第3.77版の記録（41面は rev 4・61面は rev 4）：第3.78版と第3.79版のお知らせを 1つにまとめる ---
-    OLD1 = {'stages': {'n001': {'best': 1, 'hio': True, 'bestScore': 1500, 'rev': 10}, 'n021': {'best': 1, 'hio': True, 'bestScore': 900, 'rev': 10}, 'n041': {'best': 3, 'hio': False, 'bestScore': 300, 'rev': 4}, 'n062': {'best': 2, 'hio': False, 'bestScore': 700, 'rev': 4}}, 'sc': 2}
+    OLD1 = {'stages': {'n001': {'best': 1, 'hio': True, 'bestScore': 1500, 'rev': 10}, 'n020': {'best': 1, 'hio': True, 'bestScore': 900, 'rev': 11}, 'n041': {'best': 3, 'hio': False, 'bestScore': 300, 'rev': 4}, 'n062': {'best': 2, 'hio': False, 'bestScore': 700, 'rev': 4}}, 'sc': 2}
     ctx, pg, errs = open_page(b, init=seed(OLD1, {'v': 1, 's': {'n062': dict(G1, r=4)}}, "localStorage.setItem('%s','1'); localStorage.setItem('%s','1'); localStorage.setItem('ichinyan-bowl-s20-note','1');" % (NOTE6, NOTE7)))
     sv = pg.evaluate("__game.save()")
-    ok(sv['stages']['n062'] == {'best': None, 'hio': False, 'bestScore': None, 'rev': 13} and sv['stages']['n041'] == {'best': None, 'hio': False, 'bestScore': None, 'rev': 12} and sv['stages']['n021'] == OLD1['stages']['n021'], '第3.77版の記録：41面・62面は新しく始まる・21面はそのまま', [sv['stages']['n041'], sv['stages']['n062']])
+    ok(sv['stages']['n062'] == {'best': None, 'hio': False, 'bestScore': None, 'rev': 13} and sv['stages']['n041'] == {'best': None, 'hio': False, 'bestScore': None, 'rev': 12} and sv['stages']['n020'] == OLD1['stages']['n020'], '第3.77版の記録：41面・62面は新しく始まる・20面はそのまま（第3.84版で 21面も作りなおしたので 例を 20面に）', [sv['stages']['n041'], sv['stages']['n062']])
     to_home(pg)
     pg.wait_for_function("()=>!document.getElementById('s20Pop').hidden", timeout=5000)
     txt = pg.locator('#s20Pop').inner_text()
@@ -261,7 +262,7 @@ with sync_playwright() as pw:
     rx = re.compile(r'^ichinyan-bowl-[a-z0-9-]{1,40}$')
     ok(all(rx.match(k) for k in (ARCH, GH_ARCH, NOTE)), '新しいキーは ichinyan-bowl-* の形（引き継ぎコードのキーの形）')
     src = (REPO / 'index.html').read_text(encoding='utf-8')
-    ok('const XF_SKIP = ["ichinyan-bowl-ghost", "ichinyan-bowl-ghost-arch375", "ichinyan-bowl-ghost-arch376", "ichinyan-bowl-ghost-arch377", "ichinyan-bowl-ghost-arch378", "ichinyan-bowl-ghost-arch379", "ichinyan-bowl-ghost-arch380", "ichinyan-bowl-ghost-arch381", "ichinyan-bowl-ghost-arch382", "ichinyan-bowl-ghost-arch383"]' in src and 'const XF_LOCAL = ["ichinyan-bowl-cal"]' in src, 'ゴーストの控えは端末の中だけ・カレンダーは今までどおり出さない')
+    ok('const XF_SKIP = ["ichinyan-bowl-ghost", "ichinyan-bowl-ghost-arch375", "ichinyan-bowl-ghost-arch376", "ichinyan-bowl-ghost-arch377", "ichinyan-bowl-ghost-arch378", "ichinyan-bowl-ghost-arch379", "ichinyan-bowl-ghost-arch380", "ichinyan-bowl-ghost-arch381", "ichinyan-bowl-ghost-arch382", "ichinyan-bowl-ghost-arch383", "ichinyan-bowl-ghost-arch384"]' in src and 'const XF_LOCAL = ["ichinyan-bowl-cal"]' in src, 'ゴーストの控えは端末の中だけ・カレンダーは今までどおり出さない')
     kit = pg.evaluate("""()=>{ const R=window.KyuppoBrand&&KyuppoBrand.records; if(!R||!R.isGameKey) return null; return ['%s','%s','ichinyan-bowl-cal','ichinyan-bowl-save-v3'].map(k=>!!R.isGameKey(k)); }""" % (ARCH, NOTE))
     ok(kit is None or kit == [True, True, False, True], 'キュッポ工房キットの許可リスト：控え・お知らせの印は入る／カレンダーは入らない', kit)
     if kit is None: print('  （キットが読めないので キットの確かめはとばした）')

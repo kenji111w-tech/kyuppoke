@@ -35,7 +35,7 @@ def gates(pg, st, a):
     dn = abs((a - g['near'] + 180) % 360 - 180)
     return dict(direct=[x['n'] for x in d], dnear=round(dn, 1), col=g['col'], ok=(sum(x['n'] for x in d) == 0 and dn >= 5 and g['col'] >= 1.0))
 if __name__ == '__main__':
-    M = 4; da = 3; dp = 0.05; PLAIN = '--plain' in sys.argv; NEED = None; MAXK = 99; MINC = 3; REQ = None; TRIES = 40
+    M = 4; da = 3; dp = 0.05; PLAIN = '--plain' in sys.argv; NEED = None; MAXK = 99; MINC = 3; REQ = None; TRIES = 40; REQN = 1
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     for a in sys.argv[1:]:
         if a.startswith('--m='): M = int(a[4:])
@@ -45,6 +45,7 @@ if __name__ == '__main__':
         if a.startswith('--min='): MINC = int(a[6:])
         if a.startswith('--req='): REQ = [int(v) for v in a[6:].replace('-', ',').split(',')]
         if a.startswith('--tries='): TRIES = int(a[8:])
+        if a.startswith('--reqn='): REQN = int(a[7:])
     with sync_playwright() as pw:
         b, ctx, pg, errs = open_page(pw)
         for arg in args:
@@ -55,7 +56,7 @@ if __name__ == '__main__':
             r = [x for x in r if int(x[0].split('|')[-1].split(',')[1]) <= cupmax]
             if av: r = [x for x in r if not any(bx[0] <= int(c.split(',')[0]) <= bx[1] and bx[2] <= int(c.split(',')[1]) <= bx[3] for c in (x[0].split('|')[:-1] if '--avpre' in sys.argv else x[0].split('|')) for bx in av)]
             if cb: r = [x for x in r if cb[0] <= int(x[0].split('|')[-1].split(',')[0]) <= cb[1] and cb[2] <= int(x[0].split('|')[-1].split(',')[1]) <= cb[3]]
-            if REQ: r = [x for x in r if any(REQ[0] <= int(c.split(',')[0]) <= REQ[1] and REQ[2] <= int(c.split(',')[1]) <= REQ[3] for c in x[0].split('|')[:-1])]
+            if REQ: r = [x for x in r if sum(REQ[0] <= int(c.split(',')[0]) <= REQ[1] and REQ[2] <= int(c.split(',')[1]) <= REQ[3] for c in x[0].split('|')[:-1]) >= REQN]
             r2 = []
             for x in r:
                 dn, col = geo(base, x[0].split('|'), x[3][0])

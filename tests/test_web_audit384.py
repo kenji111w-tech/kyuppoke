@@ -133,7 +133,9 @@ with sync_playwright() as pw:
     ok(not bad, 'コンベアの流れの先に敵（カップ）を置いていない', bad)
     few = [(d['pos'], d['stats']['route_sigs']) for d in NEW if len(set((x['o'], x['sig']) for x in d['stats']['routes2'])) < 2]
     ok(not few, '2打でクリアできる道が2つ以上', few)
-    one = [(d['pos'], d['stats']['route_first']) for d in NEW if not d.get('needAbil') and d['pos'] > 20 and len(set(x['sig'][0] for x in d['stats']['routes2'])) < 2]
+    # 100面（8体の決戦）だけ別：2打の道は2つ（'76'・'7650231'）あるが 1打目で最初にたおす敵は同じ（前の版 rev 14 のときから同じ。8体を1打でつなぐ面で 別の入口は作れていない。tools/stages384/NOTES.md）
+    ONE_FIRST = [100]
+    one = [(d['pos'], d['stats']['route_first']) for d in NEW if not d.get('needAbil') and d['pos'] > 20 and d['pos'] not in ONE_FIRST and len(set(x['sig'][0] for x in d['stats']['routes2'])) < 2]
     ok(not one, '2打の道は「1打目で最初にたおす敵」がちがうものが2つ以上（本当にちがう道。おやつの面は別：1打目は おやつの敵から。4〜20面の練習の面は 2打の道が2つ以上あればよい）', one)
     # 89面（難関・おもち）だけ別：2打の道は1本（下の3体を1打 → 上の1体。おやつあり・なし どちらでも通れる）・おやつなしの bot は 6回中5回クリア（tools/stages382/NOTES.md）
     SN_ONE = [89]

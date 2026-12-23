@@ -318,9 +318,9 @@ with sync_playwright() as p:
         pp.locator('#edDlgBtns button', has_text='上書きする').click()
     pp.wait_for_function('()=>window.__game&&window.__game.G'); pp.wait_for_timeout(600)
     # 第3.75版：1〜20面は作りなおした（rev 10）。前のページ（第3.70版）の 1面・2面の記録は「クリア済み」として移り、ベストは新しく始まる。
-    #   前のベストは ichinyan-bowl-arch-s20-v375 に残る。作りなおしていない面（ボス b09。第3.80版で 81〜100面も作りなおしたので、例は 81面からボスに変えた）のベストはそのまま移る（くわしくは test_web_stages20.py）。第3.77版：22面は作りなおした（rev 11・控えは ichinyan-bowl-arch-s40-v377）
+    #   前のベストは ichinyan-bowl-arch-s20-v375 に残る。作りなおしていない面（ボス b09。第3.80版で 81〜100面も作りなおしたので、例は 81面からボスに変えた）のベストはそのまま移る（くわしくは test_web_stages20.py）。第3.77版：22面は作りなおした（rev 11・控えは ichinyan-bowl-arch-s40-v377）。第3.84版：22面をまた作りなおした（rev 18。前のベストは v377 の控えにも残る）
     st = pp.evaluate("(()=>{const s=__game.save().stages, a=JSON.parse(localStorage.getItem('ichinyan-bowl-arch-s20-v375')||'{}').stages||{}; const a7=JSON.parse(localStorage.getItem('ichinyan-bowl-arch-s40-v377')||'{}').stages||{}; return [ s.n001, s.n002, (s.b09||{}).best, (a.n001||{}).best, (a.n002||{}).best, (s.n022||{}).best, (s.n022||{}).rev, (a7.n022||{}).best ];})()")
-    ok(st[0] == {'best': None, 'hio': False, 'bestScore': None, 'rev': 10} and st[1] == {'best': None, 'hio': False, 'bestScore': None, 'rev': 10} and st[2] == 2 and st[3:] == [1, 2, None, 11, 2],
+    ok(st[0] == {'best': None, 'hio': False, 'bestScore': None, 'rev': 10} and st[1] == {'best': None, 'hio': False, 'bestScore': None, 'rev': 10} and st[2] == 2 and st[3:] == [1, 2, None, 18, 2],
        '前のページの記録が Web 版に移る（1面・2面はクリア済み＝ベストは新しく・前のベストは控えに残る／ボス b09 のベストはそのまま／第3.77版で作りなおした22面は新しく・前のベストは控えに）', st)
     ok('前のページの予定' not in (pp.evaluate("()=>localStorage.getItem('%s')" % CAL_KEY) or ''), '前のページのカレンダーの予定は移らない')
     ok(not errP, 'Web 版（入れる側）エラー 0', errP)

@@ -36,6 +36,7 @@ OVR.update({i: d for i, d in OVR381.items() if int(i[1:]) <= 40})
 J382 = json.loads((REPO / 'tests' / 'stages382.json').read_text(encoding='utf-8'))
 OVR382 = {d['id']: d for d in J382['stages']}     # 第3.82版でまた直した面（一直線の直し その2：rev 16）
 OVR382.update({d['id']: d for d in json.loads((REPO / 'tests' / 'stages383.json').read_text(encoding='utf-8'))['stages']})   # 第3.83版でまた直した面（一直線の直し その3：rev 17）も 同じあつかい（test_web_audit383.py の決まりで見る）
+OVR382.update({d['id']: d for d in json.loads((REPO / 'tests' / 'stages384.json').read_text(encoding='utf-8'))['stages']})   # 第3.84版でまた直した面（一直線の直し その4：rev 18）
 OVR.update({i: d for i, d in OVR382.items() if int(i[1:]) <= 40})
 REV14 = [i for i, d in OVR.items() if d['rev'] == 14]
 REV15 = [i for i, d in OVR.items() if d['rev'] == 15]
@@ -88,7 +89,7 @@ def to_home(pg):
 
 
 IDX = [int(d['id'][1:]) - 1 for d in DATA]
-KEEP_REV = {'b03': 4, 'b04': 4, 'n018': 10, 'b09': 2}   # 第3.80版：81面も作りなおしたので、「変えていない面」の例を 81面からボス b09 に変えた
+KEEP_REV = {'b03': 4, 'b04': 4, 'n010': 10, 'b09': 2}   # 第3.80版：81面も作りなおしたので、「変えていない面」の例を 81面からボス b09 に変えた
 with sync_playwright() as pw:
     b = pw.chromium.launch()
     print('[1 21〜40面が読みこめる・名札の一言]')
@@ -106,7 +107,7 @@ with sync_playwright() as pw:
         if d.get('needAbil'): ok(x['abk'] == d['needAbil'] and d['route']['c'][5] is not None and d['ch'] == ['abil'], '%d面：おやつ（%s）の面。ルートは おやつを使う・★3 は「おやつを使ってクリア」' % (n, d['needAbil']), x['abk'])
     ok(all(d['rev'] == REVOF(d['id']) for d in NEW) and all(d['rev'] == (REVOF(d['id']) if d['id'] in REV16 else 10) for d in KEEP376), '第3.77版で作りなおした面は rev 11（第3.78版でまた直した %s は rev 12）・第3.76版のままの面は rev 10' % '・'.join(REV12))
     revs = pg.evaluate("(ids)=>ids.map(id=>__game.STAGE_REV.get(id))", list(KEEP_REV))
-    ok(revs == list(KEEP_REV.values()), '変えていない面（ボス・18面・ボス b09）は rev が前のまま', revs)
+    ok(revs == list(KEEP_REV.values()), '変えていない面（ボス・10面・ボス b09。第3.84版で 18面も作りなおしたので 例を 10面に）は rev が前のまま', revs)
     gim = pg.evaluate("__game.STAGES.slice(20,40).map(s=>s.newGimmick||'')")
     ok(gim == ['lawn', 'spike', 'conv', 'air', 'stone', 'jump', 'dash', '', '', '', 'togebo', '', '', 'togebo2', '', '', '', '', '', ''], '仕掛けが初めて出る順は同じ', gim)
     na = pg.evaluate("__game.STAGES.slice(20,40).map(s=>s.needAbil||'')")
@@ -163,7 +164,7 @@ with sync_playwright() as pw:
     ctx, pg, errs = open_page(b, init=seed(OLD, GH, "localStorage.setItem('%s','1'); localStorage.setItem('ichinyan-bowl-s20-note','1');" % NOTE6))
     sv = pg.evaluate("__game.save()")
     ok(all(sv['stages'][i] == {'best': None, 'hio': False, 'bestScore': None, 'rev': REVOF(i)} for i in NEWIDS), '第3.77版で作りなおした面（%d面）：クリア済みのまま ベスト・HIO・得点・ルートの印は新しく始まる' % len(NEWIDS), [sv['stages']['n022'], sv['stages']['n019']])
-    ok(all(sv['stages'][k] == OLD['stages'][k] for k in ['n001', 'n006', 'n018', 'b03', 'n041'] + [k for k in K376 if k not in REV16]) and all(sv['stages'][k] == {'best': None, 'hio': False, 'bestScore': None, 'rev': REVOF(k)} for k in K376 if k in REV16), '変えていない面（1・6・18面・第3.76版の面・ボス・41面）の記録はそのまま', [sv['stages']['n021'], sv['stages']['n041']])
+    ok(all(sv['stages'][k] == OLD['stages'][k] for k in ['n001', 'n006', 'n010', 'b03', 'n041'] + [k for k in K376 if k not in REV16]) and all(sv['stages'][k] == {'best': None, 'hio': False, 'bestScore': None, 'rev': REVOF(k)} for k in K376 if k in REV16), '変えていない面（1・6・10面・第3.76版の面・ボス・41面）の記録はそのまま', [sv['stages']['n021'], sv['stages']['n041']])
     ok(pg.evaluate("__game.nextStageIndex()") == 41, '進み（開いた面）はそのまま：次は42面', pg.evaluate("__game.nextStageIndex()"))
     ar = json.loads(pg.evaluate("localStorage.getItem('%s')" % ARCH) or 'null')
     ok(ar and sorted(ar['stages']) == sorted(NEWIDS) and all(ar['stages'][i] == OLD['stages'][i] for i in NEWIDS), '前の記録は %s に そのまま残る（作りなおした面だけ）' % ARCH, ar and sorted(ar['stages']))
@@ -175,7 +176,9 @@ with sync_playwright() as pw:
     gh82 = json.loads(pg.evaluate("localStorage.getItem('ichinyan-bowl-ghost-arch382')") or 'null')
     if 'n023' in REV16 and gh82: gh[0] = gh[0] or {'v': 1, 's': {}}; gh[0]['s'].setdefault('n023', gh82['s'].get('n023'))   # 第3.82版でまた直した23面の前のゴーストは 第3.82版の控えに入る（新しい控えを先に見る決まり）
     if 'n022' in REV12 and gh8 and gh[0]: gh[0]['s'].setdefault('n022', gh8['s'].get('n022'))   # 第3.78版でまた直した22面の前のゴーストは 第3.78版の控えに入る
-    ok(gh[0] and gh[0]['s'].get('n022') == GH['s']['n022'] and gh[0]['s'].get('n023') == GH['s']['n023'] and 'n022' not in gh[1]['s'] and 'n023' not in gh[1]['s'] and gh[1]['s'].get('n021') == GH['s']['n021'] and gh[1]['s'].get('n041') == GH['s']['n041'],
+    gh84 = json.loads(pg.evaluate("localStorage.getItem('ichinyan-bowl-ghost-arch384')") or 'null')
+    if gh84 and gh84['s'].get('n022'): gh[0] = gh[0] or {'v': 1, 's': {}}; gh[0]['s']['n022'] = gh84['s']['n022']   # 第3.84版でまた直した22面の前のゴーストは 第3.84版の控えに入る（新しい控えを先に見る決まり）
+    ok(gh[0] and gh[0]['s'].get('n022') == GH['s']['n022'] and gh[0]['s'].get('n023') == GH['s']['n023'] and 'n022' not in gh[1]['s'] and 'n023' not in gh[1]['s'] and (gh84 and gh84['s'].get('n021') == GH['s']['n021'] and 'n021' not in gh[1]['s']) and gh[1]['s'].get('n041') == GH['s']['n041'],
        '前のゴースト（22・23面）は %s に残り、21・41面のゴーストはそのまま' % GH_ARCH, gh)
     ok(pg.evaluate("localStorage.getItem('ichinyan-bowl-skin')") == 'yu' and pg.evaluate("localStorage.getItem('ichinyan-bowl-cal')") == '{"keep":1}', 'きせかえ・カレンダーはさわらない')
     ok(pg.evaluate("localStorage.getItem('%s')" % NOTE) == '0', 'お知らせは まだ（ホームで出す）')
@@ -196,7 +199,7 @@ with sync_playwright() as pw:
     ok(pg.evaluate("document.getElementById('s20Pop').hidden"), '再読みこみのあとは お知らせを出さない')
     ok(json.loads(pg.evaluate("localStorage.getItem('%s')" % ARCH) or 'null') == ar, '控えは再読みこみでも変わらない')
     r = pg.evaluate("""()=>{ const g=__game,G=g.G; g.loadCourse(21); let n=0; while(G.phase==='intro'&&n<1000){ g.update(1/60); n++; } const rt=g.HIO_ROUTES.n022, a=rt.a*Math.PI/180; g.shoot({x:Math.cos(a),y:Math.sin(a)}, rt.p, g.routeOpts(rt.c)); n=0; while(G.screen==='play'&&n<6000){ g.update(1/60); n++; } return g.save().stages.n022; }""")
-    ok(r['best'] == 1 and r['hio'] is True and r['rev'] == (12 if 'n022' in REV12 else 11), '新しい22面でホールインワン → 新しい記録が入る', r)
+    ok(r['best'] == 1 and r['hio'] is True and r['rev'] == REVOF('n022'), '新しい22面でホールインワン → 新しい記録が入る', r)
     ok(json.loads(pg.evaluate("localStorage.getItem('%s')" % ARCH)) == ar, '控えはそのまま')
     ok(not errs, '再読みこみ エラー 0', errs)
     ctx.close()
@@ -205,7 +208,7 @@ with sync_playwright() as pw:
     for k in range(2, 21): OLD1['stages']['n%03d' % k] = {'best': 2, 'hio': False, 'bestScore': 100, 'rev': 10}
     ctx, pg, errs = open_page(b, init=seed(OLD1, {'v': 1, 's': {'n021': {'r': 3, 'n': 1, 'sc': 900, 'd': [0.05], 'p': [[[1.5, 1.5, 0], [2.5, 2.5, 0]]]}}}))
     sv = pg.evaluate("__game.save()")
-    ok(sv['stages']['n021'] == {'best': None, 'hio': False, 'bestScore': None, 'rev': 10} and sv['stages']['n022']['rev'] == (12 if 'n022' in REV12 else 11) and sv['stages']['n022']['best'] is None and sv['stages']['n001'] == OLD1['stages']['n001'], '第3.75版の記録：21面（rev 10）・22面（rev 11）は新しく始まる・1面はそのまま', [sv['stages']['n021'], sv['stages']['n022']])
+    ok(sv['stages']['n021'] == {'best': None, 'hio': False, 'bestScore': None, 'rev': REVOF('n021')} and sv['stages']['n022']['rev'] == REVOF('n022') and sv['stages']['n022']['best'] is None and sv['stages']['n001'] == OLD1['stages']['n001'], '第3.75版の記録：21面（rev 10）・22面（rev 11）は新しく始まる・1面はそのまま', [sv['stages']['n021'], sv['stages']['n022']])
     to_home(pg)
     pg.wait_for_function("()=>!document.getElementById('s20Pop').hidden", timeout=5000)
     txt = pg.locator('#s20Pop').inner_text()
@@ -215,7 +218,7 @@ with sync_playwright() as pw:
     a2 = pg.evaluate("[JSON.parse(localStorage.getItem('%s')).stages, JSON.parse(localStorage.getItem('%s')).stages]" % (ARCH6, ARCH))
     ok(a2[0].get('n021') == OLD1['stages']['n021'] and a2[1].get('n022') == OLD1['stages']['n022'] and a2[1].get('n023') == OLD1['stages']['n023'] and 'n021' not in a2[1] and a2[1].get('n019') == OLD1['stages']['n019'], '控え：21面は第3.76版のキーに・22・23・19面は第3.77版のキーに残る', a2)
     g2 = pg.evaluate("()=>{ __game.ghLoad(); return JSON.parse(localStorage.getItem('%s')||'null'); }" % GH_ARCH6)
-    ok(g2 and 'n021' in g2['s'], '21面の前のゴーストは 第3.76版の控えに残る', g2)
+    g84 = json.loads(pg.evaluate("localStorage.getItem('ichinyan-bowl-ghost-arch384')") or 'null'); ok((g2 and 'n021' in g2['s']) or (g84 and 'n021' in g84['s']), '21面の前のゴーストは 控えに残る（第3.84版でまた直したので 第3.84版の控え）', [g2, g84])
     pg.mouse.click(30, 800); pg.wait_for_timeout(400)
     ok(pg.evaluate("document.getElementById('s20Pop').hidden"), 'とじたあと 2つ目のお知らせは出ない')
     ok(not errs, '第3.75版 エラー 0', errs)
@@ -245,7 +248,7 @@ with sync_playwright() as pw:
     rx = re.compile(r'^ichinyan-bowl-[a-z0-9-]{1,40}$')
     ok(all(rx.match(k) for k in (ARCH, GH_ARCH, NOTE)), '新しいキーは ichinyan-bowl-* の形（引き継ぎコードのキーの形）')
     src = (REPO / 'index.html').read_text(encoding='utf-8')
-    ok('const XF_SKIP = ["ichinyan-bowl-ghost", "ichinyan-bowl-ghost-arch375", "ichinyan-bowl-ghost-arch376", "ichinyan-bowl-ghost-arch377", "ichinyan-bowl-ghost-arch378", "ichinyan-bowl-ghost-arch379", "ichinyan-bowl-ghost-arch380", "ichinyan-bowl-ghost-arch381", "ichinyan-bowl-ghost-arch382", "ichinyan-bowl-ghost-arch383"]' in src and 'const XF_LOCAL = ["ichinyan-bowl-cal"]' in src, 'ゴーストの控えは端末の中だけ・カレンダーは今までどおり出さない')
+    ok('const XF_SKIP = ["ichinyan-bowl-ghost", "ichinyan-bowl-ghost-arch375", "ichinyan-bowl-ghost-arch376", "ichinyan-bowl-ghost-arch377", "ichinyan-bowl-ghost-arch378", "ichinyan-bowl-ghost-arch379", "ichinyan-bowl-ghost-arch380", "ichinyan-bowl-ghost-arch381", "ichinyan-bowl-ghost-arch382", "ichinyan-bowl-ghost-arch383", "ichinyan-bowl-ghost-arch384"]' in src and 'const XF_LOCAL = ["ichinyan-bowl-cal"]' in src, 'ゴーストの控えは端末の中だけ・カレンダーは今までどおり出さない')
     kit = pg.evaluate("""()=>{ const R=window.KyuppoBrand&&KyuppoBrand.records; if(!R||!R.isGameKey) return null; return ['%s','%s','ichinyan-bowl-cal','ichinyan-bowl-save-v3'].map(k=>!!R.isGameKey(k)); }""" % (ARCH, NOTE))
     ok(kit is None or kit == [True, True, False, True], 'キュッポ工房キットの許可リスト：控え・お知らせの印は入る／カレンダーは入らない', kit)
     if kit is None: print('  （キットが読めないので キットの確かめはとばした）')

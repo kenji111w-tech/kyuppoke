@@ -4,4 +4,4 @@
 このファイルは そちらを回すだけ（前の呼び方のまま使える）。
 使い方: python3 tests/test_web_audit382.py"""
 import pathlib, runpy
-runpy.run_path(str(pathlib.Path(__file__).resolve().parent / 'test_web_audit383.py'), run_name='__main__')
+runpy.run_path(str(pathlib.Path(__file__).resolve().parent / 'test_web_audit384.py'), run_name='__main__')

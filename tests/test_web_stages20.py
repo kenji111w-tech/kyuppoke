@@ -26,6 +26,7 @@ N377 = {d['id']: d for d in json.loads((REPO / 'tests' / 'stages377.json').read_
 DATA = [N377.get(d['id'], d) for d in DATA]
 # 第3.83版：一直線の直し その3 で作りなおした 1〜20面（rev 17。stages383.json。名札の一言は前のまま）
 N383 = {d['id']: d for d in json.loads((REPO / 'tests' / 'stages383.json').read_text(encoding='utf-8'))['stages']}
+N383.update({d['id']: d for d in json.loads((REPO / 'tests' / 'stages384.json').read_text(encoding='utf-8'))['stages']})   # 第3.84版：一直線の直し その4 で作りなおした 1〜20面（rev 18）
 DATA = [dict(N383[d['id']], **({'intro': d['intro']} if d.get('intro') else {})) if d['id'] in N383 else d for d in DATA]
 REV = lambda d: d.get('rev', 10)
 BOT_JS = (REPO / 'tests' / 'stages20_bot.js').read_text(encoding='utf-8')
