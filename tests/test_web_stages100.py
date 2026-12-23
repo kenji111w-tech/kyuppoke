@@ -26,8 +26,10 @@ J380 = json.loads((REPO / 'tests' / 'stages380.json').read_text(encoding='utf-8'
 NEW = J380['stages']                                   # 第3.80版で作りなおした面（rev 14）
 J381 = json.loads((REPO / 'tests' / 'stages381.json').read_text(encoding='utf-8'))
 OVR381 = {d['id']: d for d in J381['stages']}     # 第3.81版でまた直した面（一直線の直し：rev 15）
-NEW = [OVR381.get(d['id'], d) for d in NEW]
-REVOF = lambda i: 15 if i in OVR381 else 14
+J382 = json.loads((REPO / 'tests' / 'stages382.json').read_text(encoding='utf-8'))
+OVR382 = {d['id']: d for d in J382['stages']}     # 第3.82版でまた直した面（一直線の直し その2：rev 16）
+NEW = [OVR382.get(d['id'], OVR381.get(d['id'], d)) for d in NEW]
+REVOF = lambda i: 16 if i in OVR382 else 15 if i in OVR381 else 14
 ORDER = ['n081', 'n086', 'n084', 'n082', 'n087', 'n083', 'n088', 'n085', 'n089', 'n090', 'n091', 'n092', 'n093', 'n096', 'n095', 'n094', 'n097', 'n099', 'n098', 'n100']   # 81〜100面の id（並びは前から この順）
 DATA = sorted([d for d in NEW if d['id'] in ORDER], key=lambda d: ORDER.index(d['id']))
 BOT_JS = (REPO / 'tests' / 'stages20_bot.js').read_text(encoding='utf-8') + '\n' + (REPO / 'tests' / 'stages40_bot.js').read_text(encoding='utf-8')
@@ -269,7 +271,7 @@ with sync_playwright() as pw:
     rx = re.compile(r'^ichinyan-bowl-[a-z0-9-]{1,40}$')
     ok(all(rx.match(k) for k in (ARCH, GH_ARCH, NOTE)), '新しいキーは ichinyan-bowl-* の形（引き継ぎコードのキーの形）')
     src = (REPO / 'index.html').read_text(encoding='utf-8')
-    ok('const XF_SKIP = ["ichinyan-bowl-ghost", "ichinyan-bowl-ghost-arch375", "ichinyan-bowl-ghost-arch376", "ichinyan-bowl-ghost-arch377", "ichinyan-bowl-ghost-arch378", "ichinyan-bowl-ghost-arch379", "ichinyan-bowl-ghost-arch380", "ichinyan-bowl-ghost-arch381"]' in src and 'const XF_LOCAL = ["ichinyan-bowl-cal"]' in src, 'ゴーストの控えは端末の中だけ・カレンダーは今までどおり出さない')
+    ok('const XF_SKIP = ["ichinyan-bowl-ghost", "ichinyan-bowl-ghost-arch375", "ichinyan-bowl-ghost-arch376", "ichinyan-bowl-ghost-arch377", "ichinyan-bowl-ghost-arch378", "ichinyan-bowl-ghost-arch379", "ichinyan-bowl-ghost-arch380", "ichinyan-bowl-ghost-arch381", "ichinyan-bowl-ghost-arch382"]' in src and 'const XF_LOCAL = ["ichinyan-bowl-cal"]' in src, 'ゴーストの控えは端末の中だけ・カレンダーは今までどおり出さない')
     kit = pg.evaluate("""()=>{ const R=window.KyuppoBrand&&KyuppoBrand.records; if(!R||!R.isGameKey) return null; return ['%s','%s','ichinyan-bowl-cal','ichinyan-bowl-save-v3'].map(k=>!!R.isGameKey(k)); }""" % (ARCH, NOTE))
     ok(kit is None or kit == [True, True, False, True], 'キュッポ工房キットの許可リスト：控え・お知らせの印は入る／カレンダーは入らない', kit)
     if kit is None: print('  （キットが読めないので キットの確かめはとばした）')

@@ -29,7 +29,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 REPO = HERE.parent
 ARGS = [a for a in sys.argv[1:] if not a.startswith('--')]
 ARTIFACT = '--artifact' in sys.argv
-SRC = pathlib.Path(ARGS[0] if len(ARGS) > 0 else '/home/claude/kyuppoke-src/ichinyan-bowl.v381.html')   # 第3.74版（看板ゲーム化 7・8）。第3.73版（看板ゲーム化 1〜6）。第3.72版（ルートを使った記録の印）は ichinyan-bowl.v372.html。第3.71版は /home/claude/team/ichinyan-bowl.v371.html
+SRC = pathlib.Path(ARGS[0] if len(ARGS) > 0 else '/home/claude/kyuppoke-src/ichinyan-bowl.v382.html')   # 第3.74版（看板ゲーム化 7・8）。第3.73版（看板ゲーム化 1〜6）。第3.72版（ルートを使った記録の印）は ichinyan-bowl.v372.html。第3.71版は /home/claude/team/ichinyan-bowl.v371.html
 OUT = pathlib.Path(ARGS[1] if len(ARGS) > 1 else REPO / 'index.html')
 if ARTIFACT and len(ARGS) < 2:
     print('build_web: --artifact は出力先を指定する', file=sys.stderr); sys.exit(1)

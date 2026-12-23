@@ -23,6 +23,10 @@ SERVE = REPO.parent
 URLPATH = os.environ.get('S20_URLPATH', REPO.name + '/')
 J378 = json.loads((REPO / 'tests' / 'stages378.json').read_text(encoding='utf-8'))
 NEW = J378['stages']                                   # 第3.78版で作りなおした面（rev 12）
+J382 = json.loads((REPO / 'tests' / 'stages382.json').read_text(encoding='utf-8'))
+OVR382 = {d['id']: d for d in J382['stages']}     # 第3.82版でまた直した面（一直線の直し その2：rev 16）
+NEW = [OVR382.get(d['id'], d) for d in NEW if not (d.get('routeOnly') and d['id'] in OVR382)]   # ルートだけ入れかえた面（33・39）のうち 第3.82版で作りなおした面は test_web_audit382.py が見る
+REVOF = lambda i: 16 if i in OVR382 else 12
 DATA = sorted([d for d in NEW if 41 <= int(d['id'][1:]) <= 60], key=lambda d: d['id'])
 BOT_JS = (REPO / 'tests' / 'stages20_bot.js').read_text(encoding='utf-8') + '\n' + (REPO / 'tests' / 'stages40_bot.js').read_text(encoding='utf-8')
 SAVE_KEY, GHOST_KEY = 'ichinyan-bowl-save-v3', 'ichinyan-bowl-ghost'
@@ -78,7 +82,7 @@ with sync_playwright() as pw:
     ok(len(DATA) == 20 and [d['id'] for d in DATA] == ['n%03d' % k for k in range(41, 61)], '41〜60面は ぜんぶ作りなおした面（20面）', [d['id'] for d in DATA])
     for d, x in zip(DATA, info):
         n = int(d['id'][1:])
-        good = x['id'] == d['id'] and x['name'] == d['name'] and x['intro'] == d['name'] and x['par'] == 2 and x['rev'] == d['rev'] == 12 and x['W'] == len(d['map'][0]) and x['H'] == len(d['map']) and x['en'] >= 3 and x['rt'] and x['ch'] == d['ch'] and x['ng'] == d.get('newGimmick') and x['na'] == d.get('needAbil')
+        good = x['id'] == d['id'] and x['name'] == d['name'] and x['intro'] == d['name'] and x['par'] == 2 and x['rev'] == d['rev'] == REVOF(d['id']) and x['W'] == len(d['map'][0]) and x['H'] == len(d['map']) and x['en'] >= 3 and x['rt'] and x['ch'] == d['ch'] and x['ng'] == d.get('newGimmick') and x['na'] == d.get('needAbil')
         ok(good, '%d面「%s」が読みこめる（%dx%d・敵 %d 体・rev %d・ルートあり）' % (n, d['name'], x['W'], x['H'], x['en'], d['rev']), x)
         if d.get('intro'): ok(x['hint'] == d['intro'] and x['gim'] == d['intro'], '%d面の名札の一言「%s」' % (n, d['intro']), x['hint'])
         else: ok(x['gim'] is None, '%d面は名札の一言なし（仕掛けが初めて出る面だけ）' % n, x['hint'])
@@ -165,7 +169,7 @@ with sync_playwright() as pw:
     GH = {'v': 1, 's': {'n021': dict(G1, r=10), 'n042': dict(G1, r=3, n=2), 'n043': dict(G1, r=6), 'b09': dict(G1, r=2, n=2)}}
     ctx, pg, errs = open_page(b, init=seed(OLD, GH, "localStorage.setItem('%s','1'); localStorage.setItem('%s','1'); localStorage.setItem('ichinyan-bowl-s20-note','1');" % (NOTE6, NOTE7)))
     sv = pg.evaluate("__game.save()")
-    ok(all(sv['stages'][i] == {'best': None, 'hio': False, 'bestScore': None, 'rev': 12} for i in NEWIDS), '第3.78版で作りなおした面（%d面）：クリア済みのまま ベスト・HIO・得点・ルートの印は新しく始まる' % len(NEWIDS), [sv['stages']['n042'], sv['stages']['n060']])
+    ok(all(sv['stages'][i] == {'best': None, 'hio': False, 'bestScore': None, 'rev': REVOF(i)} for i in NEWIDS), '第3.78版で作りなおした面（%d面）：クリア済みのまま ベスト・HIO・得点・ルートの印は新しく始まる' % len(NEWIDS), [sv['stages']['n042'], sv['stages']['n060']])
     same = ['n001', 'n019', 'n021', 'n033', 'n039', 'n040', 'b05', 'b09']; same = [k for k in same if k not in NEWIDS]
     ok(all(sv['stages'][k] == OLD['stages'][k] for k in same), '変えていない面（%s）の記録はそのまま' % '・'.join(same), [sv['stages']['n021'], sv['stages']['b09']])
     ok(pg.evaluate("__game.nextStageIndex()") == 60, '進み（開いた面）はそのまま：次は61面', pg.evaluate("__game.nextStageIndex()"))
@@ -247,7 +251,7 @@ with sync_playwright() as pw:
     rx = re.compile(r'^ichinyan-bowl-[a-z0-9-]{1,40}$')
     ok(all(rx.match(k) for k in (ARCH, GH_ARCH, NOTE)), '新しいキーは ichinyan-bowl-* の形（引き継ぎコードのキーの形）')
     src = (REPO / 'index.html').read_text(encoding='utf-8')
-    ok('const XF_SKIP = ["ichinyan-bowl-ghost", "ichinyan-bowl-ghost-arch375", "ichinyan-bowl-ghost-arch376", "ichinyan-bowl-ghost-arch377", "ichinyan-bowl-ghost-arch378", "ichinyan-bowl-ghost-arch379", "ichinyan-bowl-ghost-arch380", "ichinyan-bowl-ghost-arch381"]' in src and 'const XF_LOCAL = ["ichinyan-bowl-cal"]' in src, 'ゴーストの控えは端末の中だけ・カレンダーは今までどおり出さない')
+    ok('const XF_SKIP = ["ichinyan-bowl-ghost", "ichinyan-bowl-ghost-arch375", "ichinyan-bowl-ghost-arch376", "ichinyan-bowl-ghost-arch377", "ichinyan-bowl-ghost-arch378", "ichinyan-bowl-ghost-arch379", "ichinyan-bowl-ghost-arch380", "ichinyan-bowl-ghost-arch381", "ichinyan-bowl-ghost-arch382"]' in src and 'const XF_LOCAL = ["ichinyan-bowl-cal"]' in src, 'ゴーストの控えは端末の中だけ・カレンダーは今までどおり出さない')
     kit = pg.evaluate("""()=>{ const R=window.KyuppoBrand&&KyuppoBrand.records; if(!R||!R.isGameKey) return null; return ['%s','%s','ichinyan-bowl-cal','ichinyan-bowl-save-v3'].map(k=>!!R.isGameKey(k)); }""" % (ARCH, NOTE))
     ok(kit is None or kit == [True, True, False, True], 'キュッポ工房キットの許可リスト：控え・お知らせの印は入る／カレンダーは入らない', kit)
     if kit is None: print('  （キットが読めないので キットの確かめはとばした）')
