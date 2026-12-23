@@ -57,3 +57,11 @@
 - 前の記録は `ichinyan-bowl-arch-fix-v382`・ゴーストは `ichinyan-bowl-ghost-arch382`・お知らせの印は `ichinyan-bowl-fix382-note`（文は 第3.81版と同じ S381_TX。第3.81版の分がまだでも まとめて1回）。
   s381Archive・s381GhostArchive に `!(r.rev >= 15)` を足した。**次の回は …-v383・arch383・fix383-note を足し、s382Archive に `!(r.rev >= 16)`**。
 - テスト：tests/test_web_audit382.py（第3.81版の4面＋この版の面。test_web_audit381.py は それを回すだけ）。前のテストは stages382.json で上書き（stages40・60・80・100）。
+
+## 100面の数えなおし（audit382.py・この版の index.html）
+- 最初の照準のまま 強さだけで HIO：1・2・3面だけ（練習。4〜100面は 0）。
+- a 敵1体のまん中への直打ちで HIO になる面：**44面**（監査のときは A1〜B2 で 66面）。
+  1 2 3 4 8 9 12 13 14 15 16 18 19 21 22 28 29 30 35 36 39 40 42 44 45 48 49 50 51 52 55 56 59 60 73 79 80 82 86 88 90 92 98 100
+  （21面から先は 31面。この版と前の版で作りなおした 22面は ぜんぶ 0）
+- b ルートが最寄り敵から 5°未満：31面／c 一列度 1.0 未満：33面（どちらも さわっていない面）。
+- テスト（この版の index.html）：test_web_audit382・stages20・40・60・80・100・test_web・route・alarm・flag1・flag2。
