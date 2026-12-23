@@ -24,6 +24,9 @@ DATA = json.loads((REPO / 'tests' / 'stages375.json').read_text(encoding='utf-8'
 # 第3.77版：7・19・20面は直した（rev 11。stages377.json）
 N377 = {d['id']: d for d in json.loads((REPO / 'tests' / 'stages377.json').read_text(encoding='utf-8'))['stages']}
 DATA = [N377.get(d['id'], d) for d in DATA]
+# 第3.83版：一直線の直し その3 で作りなおした 1〜20面（rev 17。stages383.json。名札の一言は前のまま）
+N383 = {d['id']: d for d in json.loads((REPO / 'tests' / 'stages383.json').read_text(encoding='utf-8'))['stages']}
+DATA = [dict(N383[d['id']], **({'intro': d['intro']} if d.get('intro') else {})) if d['id'] in N383 else d for d in DATA]
 REV = lambda d: d.get('rev', 10)
 BOT_JS = (REPO / 'tests' / 'stages20_bot.js').read_text(encoding='utf-8')
 SAVE_KEY, GHOST_KEY, ARCH, GH_ARCH, NOTE = 'ichinyan-bowl-save-v3', 'ichinyan-bowl-ghost', 'ichinyan-bowl-arch-s20-v375', 'ichinyan-bowl-ghost-arch375', 'ichinyan-bowl-s20-note'
@@ -116,7 +119,7 @@ with sync_playwright() as pw:
     ctx, pg, errs = open_page(b, init=init)
     sv = pg.evaluate("__game.save()")
     ok(sv['stages']['n001'] == {'best': None, 'hio': False, 'bestScore': None, 'rev': 10} and sv['stages']['n019'] == {'best': None, 'hio': False, 'bestScore': None, 'rev': 11}, '1面（と 第3.77版で直した19面）：クリア済みのまま ベスト・HIO・得点・ルートの印は新しく始まる', sv['stages']['n001'])
-    ok(all(sv['stages']['n%03d' % k]['best'] is None and sv['stages']['n%03d' % k]['rev'] == (11 if k in (7, 11, 17, 19, 20) else 10) for k in range(1, 21)), '1〜20面ぜんぶ 新しく始まる（rev 10。7・11・17・19・20面は rev 11）')
+    ok(all(sv['stages']['n%03d' % k]['best'] is None and sv['stages']['n%03d' % k]['rev'] == REV(DATA[k - 1]) for k in range(1, 21)), '1〜20面ぜんぶ 新しく始まる（rev 10。7・11・17・19・20面は rev 11）')
     ok(sv['stages']['b09'] == OLD['stages']['b09'] and sv['stages']['b01'] == OLD['stages']['b01'], 'ボス（b09・b01）の記録はそのまま', [sv['stages']['b09'], sv['stages']['b01']])
     ok(pg.evaluate("__game.nextStageIndex()") == 20, '進み（開いた面）はそのまま：次は21面（この確かめの記録は 1〜20面・ボス。第3.80版で 81面も作りなおしたので、例をボス b09 に変えた）', pg.evaluate("__game.nextStageIndex()"))
     ar = json.loads(pg.evaluate("localStorage.getItem('%s')" % ARCH) or 'null')
