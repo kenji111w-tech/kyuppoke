@@ -1,0 +1,16 @@
+[A1・A2] アラーム中は試しつづける → 止めるとタップなしでもどる
+  OK  はじめ：BGM が鳴っている
+  OK  アラーム中（interrupted）は BGM の音符がふえない
+  OK  A1 19 秒をこえても interrupted のあいだは再開を試しつづける
+  OK  A2 アラームを止めると タップなしで resume され BGM がもどる（作りなおさない）
+[A3] interrupted のまま（終わりの知らせなし）→ 次の1回のタップでもどる
+  OK  A3 タップで resume を呼ぶ
+  OK  A3 1回のタップで AudioContext を作りなおして BGM がもどる
+  OK  A3 効果音も鳴る
+[A4] running なのに時計が止まったまま → 次のタップでもどる
+  OK  A4 時計が止まった running → タップで作りなおして BGM がもどる
+[A5] 音も BGM も OFF
+  OK  A5 OFF のときは作りなおさない・鳴らさない
+  OK  A6 ページエラー 0
+
+ぜんぶ OK（NG 0）
