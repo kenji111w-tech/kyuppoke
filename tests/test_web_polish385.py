@@ -3,9 +3,9 @@
 使い方: python3 tests/test_web_polish385.py
   1  共通リグ（window.KyuppoRig）が読める・表情 10・ゲームの顔（drawKyuppo）で新しい表情を描ける（エラーなし）
   2  できごと → 表情（表示だけ）：敵をたおす＝わくわく・壁＝びっくり（flinch）・はずれ＝こまった・引っぱる＝しゅうちゅう。時間がたつと もどる
-  3  BGM：音・BGM オンで タイトルをタップ → ホームは「草原のたび」（ファイル）・遊ぶ画面は「ぼうけん」・ボス面は「影の門」。きれはしが ふえ続ける
-     BGM OFF で止まる（きれはしが ふえない）・ON でもどる
-  4  曲が読めない（404）ときは 今までの合成の曲のまま鳴る・エラー 0
+  3  BGM：音・BGM オンで タイトルをタップ → 曲が鳴りつづける・遊ぶ画面・ボス面で曲が変わる。BGM OFF で止まる・ON でもどる
+     （第3.86版：m4a をやめて FM 音源に。くわしくは tests/test_web_fm386.py。ここは 第3.85版のときの確かめを FM の曲に合わせたもの）
+  4  FM の曲を作れないブラウザ（OfflineAudioContext なし）では 今までの合成の曲が鳴る・エラー 0
   5  クリア画面の右上のキュッポ：ホールインワンは わくわく
   6  遊び・記録は同じ：1面をホールインワン → 記録（best 1・hio）が保存される
 """
@@ -25,15 +25,15 @@ class Q(http.server.SimpleHTTPRequestHandler):
 srv = socketserver.ThreadingTCPServer(('127.0.0.1', 0), functools.partial(Q, directory=str(REPO.parent))); srv.daemon_threads = True
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 BASE = 'http://127.0.0.1:%d/%s/' % (srv.server_address[1], REPO.name)
-ST = "()=>{ const g=__game,B=g.BGM; return {cur:B.cur, file:B.g?(B.g.file||null):null, timer:!!B.timer, notes:B.notes, slices:g.BGMF.slices, failed:Object.keys(g.BGMF.failed)}; }"
+ST = "()=>{ const g=__game,B=g.BGM; return {cur:B.cur, file:B.g?(B.g.fm||null):null, timer:!!B.timer, notes:B.notes, slices:B.notes, src:!!(B.g&&B.g.src)}; }"
 
-def open_page(b, block_audio=False, sound=True):
+def open_page(b, block_audio=False, sound=True):   # block_audio：FM の曲を作れないブラウザのまね
     ctx = b.new_context(viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True, locale='ja-JP', timezone_id='Asia/Tokyo')
     ctx.route('https://fonts.googleapis.com/**', lambda r: r.fulfill(status=200, content_type='text/css', body=''))
     ctx.route('https://fonts.gstatic.com/**', lambda r: r.fulfill(status=404, body=''))
     ctx.route(KIT.PATTERN, KIT._sync_handler)
-    if block_audio: ctx.route('**/audio/*.m4a', lambda r: r.fulfill(status=404, body=''))
     pg = ctx.new_page(); errs = []
+    if block_audio: pg.add_init_script("delete window.OfflineAudioContext; delete window.webkitOfflineAudioContext;")
     pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.goto(BASE, wait_until='load')
     pg.wait_for_function('()=>window.__game&&window.__game.G', timeout=20000); pg.wait_for_timeout(500)
@@ -74,25 +74,25 @@ with sync_playwright() as p:
     ok(s1.get('best') == 1 and s1.get('hio') is True, '記録：1面 best 1・ホールインワン が保存される', s1)
     ok(not errs, 'エラー 0', errs); ctx.close()
 
-    print('[3] BGM（ファイルの曲）')
+    print('[3] BGM（第3.86版：FM の曲）')
     ctx, pg, errs = open_page(b)
-    pg.wait_for_function("()=>__game.BGM.g && __game.BGM.g.file==='nonbiri'", timeout=8000)
+    pg.wait_for_function("()=>__game.BGM.g && __game.BGM.g.fm==='title' && __game.BGM.g.src", timeout=10000)
     a = pg.evaluate(ST); pg.wait_for_timeout(1200); c = pg.evaluate(ST)
-    ok(c['file'] == 'nonbiri' and c['timer'] and c['slices'] > a['slices'], 'ホーム：草原のたび（ファイル）が鳴りつづける', c)
+    ok(c['file'] == 'title' and c['timer'] and c['slices'] > a['slices'], 'ホーム：ポケットの空（FM）が鳴りつづける', c)
     pg.evaluate("()=>__game.loadCourse(0)"); ready(pg)
-    pg.wait_for_function("()=>__game.BGM.g && __game.BGM.g.file==='waku'", timeout=8000); ok(True, '遊ぶ画面：ぼうけん')
+    pg.wait_for_function("()=>__game.BGM.g && __game.BGM.g.fm==='waku' && __game.BGM.g.src", timeout=10000); ok(True, '遊ぶ画面：ころりん勝負')
     pg.evaluate("()=>__game.playBoss(0)"); ready(pg)
-    pg.wait_for_function("()=>__game.BGM.g && __game.BGM.g.file==='boss'", timeout=8000); ok(pg.evaluate("__game.bgmWant()") == 'boss', 'ボス面：影の門')
+    pg.wait_for_function("()=>__game.BGM.g && __game.BGM.g.fm==='boss' && __game.BGM.g.src", timeout=10000); ok(pg.evaluate("__game.bgmWant()") == 'boss', 'ボス面：影の門')
     pg.evaluate("()=>__game.setBgm(false)"); a = pg.evaluate(ST); pg.wait_for_timeout(900); c = pg.evaluate(ST)
     ok(not c['timer'] and c['slices'] == a['slices'], 'BGM OFF：止まる', c)
     pg.evaluate("()=>__game.setBgm(true)"); pg.mouse.click(4, 430); a = pg.evaluate(ST); pg.wait_for_timeout(1200); c = pg.evaluate(ST)
     ok(c['timer'] and c['slices'] > a['slices'], 'BGM ON：もどる', c)
     ok(not errs, 'エラー 0', errs); ctx.close()
 
-    print('[4] 曲が読めないとき')
+    print('[4] FM の曲を作れないとき')
     ctx, pg, errs = open_page(b, block_audio=True)
     pg.wait_for_timeout(1500); a = pg.evaluate(ST); pg.wait_for_timeout(800); c = pg.evaluate(ST)
-    ok(c['file'] is None and c['timer'] and c['notes'] > a['notes'] and 'nonbiri' in c['failed'], '404 → 今までの合成の曲（のんびり）が鳴る', c)
+    ok(c['file'] is None and c['timer'] and c['notes'] > a['notes'] and pg.evaluate("__game.FMB.ok") is False, 'OfflineAudioContext なし → 今までの合成の曲が鳴る', c)
     ok(not errs, 'エラー 0', errs); ctx.close()
     b.close()
 
