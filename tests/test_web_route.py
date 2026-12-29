@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""キュッポケ 第3.72版：ころりんポケット（ルート）を使った記録の印。
+"""キュッポケ 第3.72版（第3.88版で買うボタンの名前を「最初の一手」「お手本ぜんぶ」に合わせた）：ころりんポケット（ルート）を使った記録の印。
 ルートを買えるのはアプリだけ（ブラウザ版はルートがいつも無料＝印は出ない）なので、アプリのまね（window.__kyuApp に端末保存＝localStorage）で確かめる。
 使い方: python3 tests/test_web_route.py   （サーバーは自分で立てる。test_web.py と同じ形）
 写真: shots/route_clear.png（クリア画面）・shots/route_select.png（ステージ選択）390x844
@@ -124,7 +124,7 @@ with sync_playwright() as p:
     start(pg, 10)
     coin0 = pg.evaluate("__game.ECO().w.coin")
     ok(pg.evaluate("__game.routeLv()") == 0, '11面：買う前はルートが見えない（routeLv 0）')
-    buy(pg, '線とゴースト')
+    buy(pg, '最初の一手')
     ok(pg.evaluate("__game.routeLv()") == 1 and pg.evaluate("__game.routeVisible()"), '「線とゴースト」を買うとルート（線）が見える')
     ok(pg.evaluate("__game.ECO().w.coin") == coin0 - 5, '線は 5コイン', [coin0, pg.evaluate("__game.ECO().w.coin")])
     shoot_route(pg)
@@ -142,7 +142,7 @@ with sync_playwright() as p:
     # R2 全部（15）
     start(pg, 17)
     coin1 = pg.evaluate("__game.ECO().w.coin")
-    buy(pg, '全部（線・ゴースト・打ち方）')
+    buy(pg, 'お手本ぜんぶ（線・ゴースト・打ち方）')
     ok(pg.evaluate("__game.routeLv()") == 2 and pg.evaluate("__game.ECO().w.coin") == coin1 - 15, '18面：「全部」は 15コイン・全部見える')
     shoot_route(pg)
     cr = clear_route(pg)
@@ -165,7 +165,7 @@ with sync_playwright() as p:
     ok('rb' not in pg.evaluate("__game.save().stages.n029") and 'rh' not in pg.evaluate("__game.save().stages.n029"), '記録に rb・rh なし')
     # 買っても かくして打てば印なし（23面）
     start(pg, 22)
-    buy(pg, '線とゴースト')
+    buy(pg, '最初の一手')
     pg.evaluate("()=>__game.setShowRoute(false)")
     ok(not pg.evaluate("__game.routeVisible()"), '23面：線を買ったあと かくした')
     shoot_route(pg)
@@ -183,7 +183,7 @@ with sync_playwright() as p:
     pg.evaluate("()=>__game.setShowRoute(true)")
     # もう一度 線で（引き継ぎ用に印を戻すため、別の面 12面）
     start(pg, 11)
-    buy(pg, '線とゴースト')
+    buy(pg, '最初の一手')
     shoot_route(pg)
     if pg.evaluate("__game.G.strokes") == 1:
         ok(card(pg, 11)['mark'] == 'ルート線', '12面：線でホールインワン → 「線」')

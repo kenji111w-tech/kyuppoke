@@ -23,7 +23,7 @@ JS = r"""(i)=>{ const g=__game, G=g.G, st=g.STAGES[i], rt=g.HIO_ROUTES[st.id]; i
     if (kind && (!ev.length || dist-ev[ev.length-1].d>0.3 || kind==='敵')) ev.push({kind, d:+dist.toFixed(2), x:+b.x.toFixed(2), y:+b.y.toFixed(2)});
     px=b.x; py=b.y; pvx=b.vx; pvy=b.vy; pair=b.air; alive=al; }
   const hio = G.phase==='sink' && G.strokes===1;
-  return { i, id:st.id, name:st.name, par:st.par, hio, L:+dist.toFixed(2), ev:ev.slice(0,8), nev:ev.length, fly:!!rt.c[0], curve:!!rt.c[1], spin:!!rt.c[2], ab:rt.c[5]!=null };
+  return { i, id:st.id, rev:st.rev||1, name:st.name, par:st.par, hio, L:+dist.toFixed(2), ev:ev.slice(0,8), nev:ev.length, fly:!!rt.c[0], curve:!!rt.c[1], spin:!!rt.c[2], ab:rt.c[5]!=null };
 }"""
 CAP_T, CAP_R, MIN_T = 5.0, 0.6, 1.5   # 案：見せる長さは「さいしょに当たる所まで」。ただし 5マスまで・全体の 6割まで・少なくとも 1.5マス
 if __name__ == '__main__':

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """キュッポケ Web 版（GitHub Pages）の index.html を作る。
 もと：team/src の build.sh でできる1ファイル（第3.71版 = /home/claude/team/ichinyan-bowl.v371.html, md5 e80e5f2e…。第3.70版は /home/claude/ichinyan-bowl.html, md5 bdfd4f66…）。
-いまは第3.87版（route-2612 の枝・オーナーの確認前） = /home/claude/kyuppoke-src/ichinyan-bowl.v387.html（第3.86版に kyuppoke-src/patch387.py で ルートの買う画面・広告の案内・ヒントのさそい・上の札・2面の説明・クリア画面の並び を足したもの。コイン・値段・物理・面は同じ。patch387.py は tools/route387 にも写してある）。
+いまは第3.88版 = /home/claude/kyuppoke-src/ichinyan-bowl.v388.html（第3.87版に kyuppoke-src/patch388.py でオーナー決定 A-2〔ルートを使った初クリアは5・ルートで決めたHIOはごほうびなし（あとで自分の力で）・全部表示のアイテムは3・6・9面だけ〕と B-1〔安いルート＝最初の一手〕を足したもの。patch388.py は tools/route387 にも写してある）。
+  第3.87版 = /home/claude/kyuppoke-src/ichinyan-bowl.v387.html（第3.86版に kyuppoke-src/patch387.py で ルートの買う画面・広告の案内・ヒントのさそい・上の札・2面の説明・クリア画面の並び を足したもの。コイン・値段・物理・面は同じ。patch387.py は tools/route387 にも写してある）。
   第3.86版 = /home/claude/kyuppoke-src/ichinyan-bowl.v386.html（第3.85版に kyuppoke-src/patch386.py で BGM を FM 音源〔共通エンジン js/kyu-fm.js＝brand/fm/kyu-fm.js・曲 js/fm-songs.js。m4a はやめた〕・音量のつまみ・効果音を矩形波に を足したもの。遊び・面・記録は同じ。patch386.py は tools/fm386 にも写してある）。
   第3.85版 = ichinyan-bowl.v385.html（第3.84版に kyuppoke-src/patch385.py で 見た目と音の磨き〔キュッポの共通リグの表情・新しい曲 3つ＝audio/*.m4a・敵のツヤ・タイトルの帯・HUD〕を足したもの。遊び・面・記録は同じ。patch385.py は tools/polish385 にも写してある）。
   第3.84版 = ichinyan-bowl.v384.html（第3.83版に kyuppoke-src/patch384.py・stages384.json で 「敵まで一直線」だった面の作りなおし その4 を足したもの。オーナーの許しで 面の形を少し変えた面がある。patch384.py は tools/stages384 にも写してある）。
@@ -25,7 +26,7 @@
   4. 引き継ぎコード（KQ2）をブラウザでも：transfer.js の APP.store を、Web では window.__kyuWebXfer（localStorage）に（tools/web/web-glue.js）。
      設定（きせかえ）の「引き継ぎ」に短い説明。カレンダーの予定はこれまでどおり出さない・入れない・消さない（XF_LOCAL）
   5. キュッポ工房キット（https://kenji111w-tech.github.io/kit/kyuppo-brand.js）を </body> の前で読む
-使い方: python3 tools/build_web.py [もとの HTML] [出力先]   （省略時 /home/claude/kyuppoke-src/ichinyan-bowl.v387.html → ./index.html）
+使い方: python3 tools/build_web.py [もとの HTML] [出力先]   （省略時 /home/claude/kyuppoke-src/ichinyan-bowl.v388.html → ./index.html）
   --artifact：claude.ai のページ（アーティファクト）用。4（引き継ぎ）だけを入れた1ファイル（文書の形・キット・manifest・帯なし）。
              前のページで「引き継ぎコードを出す」を使えるようにして、記録を Web 版へ移すためのもの（公開するかはディレクターが決める）
 """
@@ -35,7 +36,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 REPO = HERE.parent
 ARGS = [a for a in sys.argv[1:] if not a.startswith('--')]
 ARTIFACT = '--artifact' in sys.argv
-SRC = pathlib.Path(ARGS[0] if len(ARGS) > 0 else '/home/claude/kyuppoke-src/ichinyan-bowl.v387.html')   # 第3.74版（看板ゲーム化 7・8）。第3.73版（看板ゲーム化 1〜6）。第3.72版（ルートを使った記録の印）は ichinyan-bowl.v372.html。第3.71版は /home/claude/team/ichinyan-bowl.v371.html
+SRC = pathlib.Path(ARGS[0] if len(ARGS) > 0 else '/home/claude/kyuppoke-src/ichinyan-bowl.v388.html')   # 第3.74版（看板ゲーム化 7・8）。第3.73版（看板ゲーム化 1〜6）。第3.72版（ルートを使った記録の印）は ichinyan-bowl.v372.html。第3.71版は /home/claude/team/ichinyan-bowl.v371.html
 OUT = pathlib.Path(ARGS[1] if len(ARGS) > 1 else REPO / 'index.html')
 if ARTIFACT and len(ARGS) < 2:
     print('build_web: --artifact は出力先を指定する', file=sys.stderr); sys.exit(1)

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""キュッポケ 第3.87版（route-2612）：ルートを買う画面・広告の案内・ヒントのさそい・上の札・2面の説明・クリア画面の並び。
+"""キュッポケ 第3.87版（route-2612。第3.88版でボタンの名前・見本の絵を合わせた）：ルートを買う画面・広告の案内・ヒントのさそい・上の札・2面の説明・クリア画面の並び。
 アプリのまね（window.__kyuApp・広告のまね）で確かめる。コインの数・値段・もらえる数は第3.86版と同じ（変えていない）。
 使い方: python3 tests/test_web_route387.py   写真: shots/route387/
   P1 買う前の「ルート」：暗くない（不透明）・電球の印。買ったあとは印なし
@@ -67,7 +67,7 @@ with sync_playwright() as p:
     pg.screenshot(path=str(SH / 'prod_buy_short.png'))
     set_coin(pg, 8); d = open_buy(pg)
     ad = [x for x in d['btns'] if '広告' in x['t']]
-    ok(len(ad) == 1 and ad[0]['t'] == '「全部」まで あと7コイン。広告を見て +10（きょう あと3回）', '8コイン：「「全部」まで あと7コイン…」', d['btns'])
+    ok(len(ad) == 1 and ad[0]['t'] == '「お手本ぜんぶ」まで あと7コイン。広告を見て +10（きょう あと3回）', '8コイン：「「お手本ぜんぶ」まで あと7コイン…」', d['btns'])
     set_coin(pg, 20); d = open_buy(pg)
     ok(not [x for x in d['btns'] if '広告' in x['t']], '20コイン（両方買える）：広告のボタンは出ない', d['btns'])
     pg.evaluate("()=>{ __game.ECO().w.d.ad=3; }"); set_coin(pg, 3); d = open_buy(pg)
@@ -101,7 +101,7 @@ with sync_playwright() as p:
     ok(coin(pg) == 25 and pg.evaluate(W + ".route.n015") == 1, '線：2回押しても 5コインだけ', coin(pg))
     pg.screenshot(path=str(SH / 'prod_s15_line.png'))
     d = open_buy(pg)
-    pg.evaluate("()=>{ const b=[...document.querySelectorAll('#edDlgBtns button')].find(x=>x.textContent.includes('打ち方も見る')); b.click(); b.click(); }")
+    pg.evaluate("()=>{ const b=[...document.querySelectorAll('#edDlgBtns button')].find(x=>x.textContent.includes('お手本ぜんぶにする')); b.click(); b.click(); }")
     ok(coin(pg) == 15 and pg.evaluate(W + ".route.n015") == 2, '線 → 全部（差の 10）：2回押しても 10コインだけ', coin(pg))
     pg.screenshot(path=str(SH / 'prod_s15_full.png'))
     ok(not pg.evaluate("!!document.querySelector('#routeBtn .rt-ic')"), '買ったあとは電球の印なし')
@@ -112,7 +112,7 @@ with sync_playwright() as p:
     pg.screenshot(path=str(SH / 'prod_s38_full.png'))
     print('[線の写真 38面]')
     ctx2, pg2, e2 = new_page(b, BASE, seed_js=seed(40))
-    start(pg2, 37); set_coin(pg2, 40); open_buy(pg2); click_btn(pg2, '線とゴースト'); pg2.wait_for_timeout(400); pg2.screenshot(path=str(SH / 'prod_s38_line.png'))
+    start(pg2, 37); set_coin(pg2, 40); open_buy(pg2); click_btn(pg2, '最初の一手'); pg2.wait_for_timeout(400); pg2.screenshot(path=str(SH / 'prod_s38_line.png'))
     ok(not e2, '38面（線）：エラー 0', e2); ctx2.close()
     # ---------- P5 ----------
     print('[P5 アイテムをおすすめ]')
@@ -128,7 +128,7 @@ with sync_playwright() as p:
     ok(d['btns'][0]['t'].startswith('おすすめ全部表示のアイテムを使う') and 'eco-rec' in d['btns'][0]['cls'], 'アイテムが先頭で「おすすめ」', d['btns'][:2])
     full = [x for x in d['btns'] if x['t'].startswith('15コイン')][0]
     ok('sub' in full['cls'].split(), 'アイテムがあるとき、コインの「全部」は控えめ', full)
-    ok(not pg.evaluate("document.getElementById('rtSamples').hidden===false"), '見本の絵は B が決まるまで出さない（RT_SAMPLE_ON=false）')
+    ok(pg.evaluate("document.getElementById('rtSamples').hidden===false"), '見本の絵が出る（第3.88版：RT_SAMPLE_ON=true）')
     pg.screenshot(path=str(SH / 'prod_buy_item.png'))
     pg.evaluate("()=>{ window.__kyuRtSample=true; }"); open_buy(pg); pg.screenshot(path=str(SH / 'mock_buy_samples.png'))
     pg.evaluate("()=>{ window.__kyuRtSample=false; document.getElementById('edDialog').hidden=true; }")
